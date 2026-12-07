@@ -3,294 +3,472 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Văn Phòng Marketing AI 2D</title>
+  <title>Văn Phòng Marketing AI — 3D Office</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9; --surface: #ffffff; --border: #cbd5e1;
-      --text: #0f172a; --muted: #64748b; --primary: #2563eb;
-      --success: #16a34a; --danger: #dc2626; --warn: #d97706;
+      --bg-app: #080b12;
+      --bg-panel: #0f141d;
+      --bg-elevated: #1a2230;
+      --bg-input: #0b1018;
+      --border: #1c2431;
+      --border-light: #2b3647;
+      --border-strong: #3a475b;
+      --text: #e9eef6;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --success: #10b981;
+      --danger: #ef4444;
+      --amber: #f59e0b;
+      --tilt: 40deg;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+    * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg-app); color: var(--text); height: 100vh; overflow: hidden; -webkit-font-smoothing: antialiased; }
     .hidden { display: none !important; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2b3647; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
 
-    /* Login Screen */
-    #loginView { height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #e0f2fe, #f8fafc); }
-    .login-card { background: #fff; padding: 32px; border-radius: 16px; width: 380px; box-shadow: 0 12px 32px rgba(15,23,42,0.08); border: 1px solid var(--border); }
-    .login-card h1 { margin: 0 0 6px; font-size: 20px; }
-    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+    /* ===== LOGIN ===== */
+    #loginView {
+      height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(900px 500px at 50% -10%, rgba(59,130,246,0.18), transparent 60%), var(--bg-app);
+    }
+    .login-card { background: linear-gradient(180deg, #131a26, #0f141d); padding: 36px; border-radius: 18px; width: 410px; border: 1px solid var(--border-light); box-shadow: 0 30px 60px rgba(0,0,0,0.6); }
+    .login-card h1 { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
+    .login-card p { margin: 0 0 22px; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
 
-    /* Inputs & Buttons */
-    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin: 10px 0 4px; }
-    input, textarea, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: #fff; color: var(--text); }
-    textarea { resize: vertical; min-height: 70px; }
-    button { border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: #f8fafc; }
+    /* ===== FORM ===== */
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin: 12px 0 6px; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 9px; font-size: 13.5px; background: var(--bg-input); color: var(--text); transition: border-color .15s, box-shadow .15s; }
+    input[type=checkbox] { width: auto; accent-color: var(--primary); }
+    input::placeholder, textarea::placeholder { color: #536177; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.18); }
+    textarea { resize: vertical; line-height: 1.6; }
+    button { border: none; border-radius: 9px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(59,130,246,0.25); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #03251a; font-weight: 700; }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-danger { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-outline { background: var(--bg-elevated); border: 1px solid var(--border-light); color: #e2e8f0; }
+    .btn-outline:hover:not(:disabled) { background: #243046; border-color: var(--border-strong); }
+    .btn-amber { background: rgba(245,158,11,.12); color: #fcd34d; border: 1px solid rgba(245,158,11,.4); }
+    .btn-amber:hover:not(:disabled) { background: rgba(245,158,11,.22); }
+    .btn-ghost { background: transparent; color: var(--text-muted); padding: 5px 9px; font-size: 11.5px; border: 1px solid transparent; }
+    .btn-ghost:hover { color: #fff; background: var(--bg-elevated); border-color: var(--border-light); }
 
-    /* Topbar */
+    /* ===== TOPBAR ===== */
     #appView { display: flex; flex-direction: column; height: 100vh; }
-    .topbar { height: 54px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-weight: 700; font-size: 15px; color: var(--primary); margin-right: 8px; }
-    .topbar select { width: 240px; padding: 6px 10px; }
+    .topbar { height: 54px; background: var(--bg-panel); border-bottom: 1px solid var(--border); padding: 0 14px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .brand-title { font-weight: 800; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 8px; padding-right: 10px; border-right: 1px solid var(--border-light); white-space: nowrap; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .topbar select { width: 260px; padding: 7px 10px; }
     .spacer { flex: 1; }
 
-    /* Main Split Layout */
-    .workspace { flex: 1; display: grid; grid-template-columns: 54% 46%; overflow: hidden; }
+    /* ===== WORKSPACE ===== */
+    .workspace { flex: 1; display: grid; grid-template-columns: minmax(520px, 44%) 1fr; overflow: hidden; min-height: 0; }
+    .workspace.focus { grid-template-columns: 1fr; }
+    .workspace.focus .left-pane { display: none; }
+    .left-pane { padding: 12px; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; border-right: 1px solid var(--border); background: #0a0e16; }
 
-    /* Left: Gather Town 2D Office */
-    .office-pane { padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
-    .office-map {
-      position: relative; width: 100%; height: 470px; border-radius: 16px; border: 2px solid #cbd5e1;
-      background-color: #f8fafc;
-      background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px);
-      background-size: 28px 28px; overflow: hidden; box-shadow: inset 0 0 24px rgba(15,23,42,0.04);
-    }
-    .meeting-room {
-      position: absolute; left: 4%; top: 6%; width: 56%; height: 44%;
-      background: rgba(224, 242, 254, 0.72); border: 2px solid #38bdf8; border-radius: 14px;
-    }
-    .room-label {
-      position: absolute; top: 8px; left: 12px; font-size: 11px; font-weight: 700;
-      color: #0369a1; background: #fff; padding: 2px 8px; border-radius: 99px; border: 1px solid #bae6fd;
-    }
-    .meeting-table {
-      position: absolute; left: 20%; top: 34%; width: 60%; height: 42%;
-      background: #e2e8f0; border: 2px solid #94a3b8; border-radius: 24px;
-      display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #475569;
-    }
-    .boss-seat {
-      position: absolute; left: 8%; top: 44%; background: #0f172a; color: #fff;
-      font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 99px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-    }
-    .desk-zone {
-      position: absolute; width: 118px; height: 64px; background: #fef3c7; border: 2px solid #f59e0b;
-      border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 600; color: #92400e;
-    }
-    .plant { position: absolute; font-size: 22px; user-select: none; }
+    /* ===== 3D FLOORPLAN ===== */
+    .floorplan-wrap { background: #12161d; border: 1px solid var(--border-light); border-radius: 16px; padding: 8px 8px 6px; box-shadow: 0 14px 32px rgba(0,0,0,0.45); flex-shrink: 0; }
+    .floorplan-wrap.plan-max { position: fixed; inset: 16px; z-index: 60; display: flex; flex-direction: column; }
+    .floorplan-wrap.plan-max .plan3d { flex: 1; }
+    .floorplan-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; padding: 0 4px; font-size: 11.5px; color: var(--text-muted); }
+    .floorplan-header .title { font-weight: 700; letter-spacing: .04em; color: var(--text-soft); }
+    .online { color: #38bdf8; font-weight: 600; white-space: nowrap; }
+    .plan-tools { display: flex; gap: 2px; align-items: center; }
+    .floorplan-wrap.collapsed .plan3d { display: none; }
+    #planBackdrop { position: fixed; inset: 0; background: rgba(2,5,10,.78); z-index: 59; }
 
-    /* Moving 2D Agents */
-    .agent-node {
-      position: absolute; transform: translate(-50%, -50%);
-      transition: left 0.85s cubic-bezier(.22,1,.36,1), top 0.85s cubic-bezier(.22,1,.36,1);
-      display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 10;
-    }
-    .agent-avatar {
-      width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
-      box-shadow: 0 4px 12px rgba(15,23,42,0.18); transition: 0.2s;
-    }
-    .agent-node:hover .agent-avatar { transform: scale(1.1); }
-    .agent-node.working .agent-avatar { box-shadow: 0 0 0 5px rgba(37,99,235,0.28); animation: pulse 1.2s infinite; }
-    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-    .agent-tag {
-      margin-top: 3px; background: rgba(255,255,255,0.95); border: 1px solid #cbd5e1;
-      border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; white-space: nowrap;
-    }
-    .agent-bubble {
-      position: absolute; bottom: 68px; background: #0f172a; color: #fff; font-size: 11px;
-      padding: 5px 9px; border-radius: 8px; white-space: nowrap; max-width: 210px;
-      overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 16px rgba(0,0,0,0.2);
-    }
+    .plan3d { position: relative; width: 100%; height: 440px; overflow: hidden; border-radius: 12px;
+      background: radial-gradient(110% 90% at 50% 35%, #4a4f58 0%, #30343b 55%, #1d2026 100%); }
+    .p3-scaler { position: absolute; left: 0; top: 0; width: 1000px; height: 620px; transform-origin: 0 0; perspective: 2400px; perspective-origin: 50% 0%; }
+    .p3-world { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--tilt)); transform-origin: 50% 0%; }
+    .p3-world div, .p3-world i { position: absolute; display: block; }
+    .bx { transform-style: preserve-3d; }
+    .bx > .t { left: 0; top: 0; width: 100%; height: 100%; }
+    .bx > .s { left: 0; top: 100%; width: 100%; transform-origin: 0 0; transform: rotateX(90deg); }
+    .bx > .wf { left: 0; top: 0; height: 100%; transform-origin: 0 0; transform: rotateY(-90deg); }
+    .bx > .ef { left: 100%; top: 0; height: 100%; transform-origin: 0 0; transform: rotateY(-90deg); }
+    .fl { transform: translateZ(0); }
+    .decal { transform: translateZ(.6px); }
+    .mk { width: 1px; height: 1px; }
 
-    /* New Brief Card below Map */
-    .brief-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .brief-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    /* Billboard: đứng thẳng, luôn quay mặt về người xem */
+    .bb { transform-origin: 50% 100%; transform: translate(-50%, -100%) rotateX(calc(-1 * var(--tilt))) translateZ(16px); }
+    .ag3 { display: flex !important; flex-direction: column; align-items: center; cursor: pointer;
+      transition: left 1.05s cubic-bezier(.22,1,.36,1), top 1.05s cubic-bezier(.22,1,.36,1); }
+    .p3-world .ag3 > div { position: relative; }
+    .ag3 .av { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 17px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.55), inset 0 -3px 5px rgba(0,0,0,.25); transition: transform .2s, border-color .2s; }
+    .ag3:hover .av { transform: scale(1.12); border-color: #38bdf8; }
+    .ag3 .tg { margin-top: 2px; max-width: 74px; height: 18px; line-height: 16px; padding: 0 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; color: #f8fafc;
+      background: rgba(8,12,20,.92); border: 1px solid #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+    .ag3.working .av { border-color: #93c5fd; animation: pulseRing 1.4s ease-out infinite; }
+    .ag3.working .tg { background: #1d4ed8; border-color: #93c5fd; }
+    .ag3.in-meeting:not(.working) .av { filter: saturate(.8); }
+    .ag3.done .av::after { content: "✓"; position: absolute; right: -6px; top: -6px; width: 16px; height: 16px; border-radius: 50%; background: var(--success); color: #03251a; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #0b1018; }
+    .ag3.boss .av { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: #fde68a; }
+    .ag3.boss .tg { color: #fde68a; border-color: #b45309; background: rgba(41,25,5,.95); max-width: 84px; }
+    @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(59,130,246,.8), 0 4px 10px rgba(0,0,0,.5); } 100% { box-shadow: 0 0 0 14px rgba(59,130,246,0), 0 4px 10px rgba(0,0,0,.5); } }
+    .sign { padding: 0 10px; height: 20px; line-height: 20px; border-radius: 10px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; color: #f1f5f9; background: rgba(15,23,42,.78); border: 1px solid rgba(255,255,255,.25); white-space: nowrap; pointer-events: none; }
+    .room-banner { width: 176px; height: 24px; line-height: 22px; text-align: center; border-radius: 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: #e2e8f0; background: rgba(15,23,42,.88); border: 1px solid rgba(255,255,255,.28); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; pointer-events: none; transition: background .3s, border-color .3s; }
+    .room-banner.live { background: rgba(29,78,216,.95); border-color: #93c5fd; color: #fff; letter-spacing: .01em; box-shadow: 0 0 16px rgba(59,130,246,.6); }
+    .room-banner.done { background: rgba(6,95,70,.95); border-color: #6ee7b7; color: #fff; letter-spacing: .01em; }
 
-    /* Right: Meeting Chat & Boss Controls */
-    .chat-pane { background: #fff; border-left: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; overflow: hidden; }
-    .chat-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: #f8fafc; }
-    .step-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #dbeafe; color: #1d4ed8; }
-    .chat-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #f8fafc; }
-    .msg { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.55; }
-    .msg.boss { background: #eff6ff; border-color: #93c5fd; }
-    .msg-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
-    .msg-body table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
-    .msg-body th, .msg-body td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
-    .msg-body th { background: #f1f5f9; }
-    .msg-body p { margin: 6px 0; }
+    /* ===== BRIEF ===== */
+    .brief-card { flex: 1; min-height: 360px; background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; }
+    .brief-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .brief-head strong { font-size: 13.5px; color: #fff; }
+    .seg { display: inline-flex; background: var(--bg-input); border: 1px solid var(--border-light); border-radius: 10px; padding: 3px; gap: 2px; }
+    .tab-btn { background: transparent; color: var(--text-muted); padding: 6px 12px; border-radius: 7px; font-size: 12px; }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active { background: var(--bg-elevated); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+    .tab-count { background: var(--primary); color: #fff; border-radius: 99px; font-size: 10px; padding: 1px 6px; }
+    .brief-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .brief-panel textarea { flex: 1; }
+    #newGoal { min-height: 120px; }
+    #newDocs { min-height: 170px; font-size: 13px; }
+    #newLinks { min-height: 64px; font-size: 12.5px; flex: none; }
+    .field-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+    .brief-foot { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .check { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-soft); margin: 0; cursor: pointer; font-weight: 500; }
 
-    .control-bar { padding: 12px 16px; border-top: 1px solid var(--border); background: #fff; display: flex; flex-direction: column; gap: 8px; }
+    /* ===== RIGHT PANE ===== */
+    .chat-pane { background: var(--bg-app); display: flex; flex-direction: column; height: 100%; overflow: hidden; min-width: 0; }
+    .chat-header { padding: 10px 20px 0; border-bottom: 1px solid var(--border); background: var(--bg-panel); display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-title { font-size: 15px; color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .step-badge { font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 99px; white-space: nowrap; background: var(--primary-soft); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); }
+    .tracker { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-height: 26px; }
+    .step-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; padding: 3px 10px 3px 4px; border-radius: 99px; color: var(--text-dim); background: var(--bg-input); border: 1px solid var(--border-light); }
+    .step-pill b { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-elevated); color: var(--text-muted); font-size: 10.5px; }
+    .step-pill.done { color: #a7f3d0; border-color: rgba(16,185,129,.35); } .step-pill.done b { background: var(--success); color: #03251a; }
+    .step-pill.current { color: #fde68a; border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.08); } .step-pill.current b { background: var(--amber); color: #2a1a03; }
+    .step-pill.working { color: #dbeafe; border-color: #3b82f6; background: rgba(59,130,246,.16); } .step-pill.working b { background: var(--primary); color: #fff; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: .45; } }
+    .step-sep { width: 10px; height: 1px; background: var(--border-strong); }
+    .view-tabs { display: flex; gap: 2px; }
+    .view-tab { background: transparent; color: var(--text-muted); border-radius: 0; padding: 9px 14px; font-size: 12.5px; border-bottom: 2px solid transparent; }
+    .view-tab:hover { color: #fff; }
+    .view-tab.active { color: #fff; border-bottom-color: var(--primary); }
+    .view-tab .cnt { font-size: 10px; background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: 99px; padding: 0 6px; color: var(--text-soft); }
+
+    .chat-log { flex: 1; overflow-y: auto; padding: 22px 28px 28px; }
+    .chat-inner { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .empty-state { color: var(--text-muted); font-size: 14px; text-align: center; margin: 60px auto 0; line-height: 1.75; max-width: 560px; }
+    .empty-state .big { font-size: 34px; margin-bottom: 10px; }
+    .msg { --accent: #3b82f6; background: var(--bg-panel); border: 1px solid var(--border-light); border-left: 3px solid var(--accent); border-radius: 12px; padding: 16px 22px 18px; font-size: 15px; line-height: 1.75; color: #e2e8f0; box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
+    .msg.boss { --accent: #f59e0b; background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(19,26,37,0.95) 45%); border-color: rgba(245,158,11,0.3); border-left-color: var(--amber); }
+    .msg.minutes { --accent: #a78bfa; background: linear-gradient(180deg, #141a26, #0f141d); }
+    .msg-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--border-light); color: #fff; flex-wrap: wrap; }
+    .msg-meta { display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--text-muted); font-size: 11.5px; flex-wrap: wrap; }
+    .msg-body { overflow-wrap: anywhere; }
+    .msg-body > :first-child { margin-top: 0; }
+    .msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4 { color: #fff; margin: 18px 0 8px; line-height: 1.4; }
+    .msg-body h1 { font-size: 18px; } .msg-body h2 { font-size: 16.5px; } .msg-body h3 { font-size: 15.5px; } .msg-body h4 { font-size: 14.5px; }
+    .msg-body p { margin: 8px 0; }
+    .msg-body ul, .msg-body ol { padding-left: 22px; margin: 8px 0; }
+    .msg-body li { margin-bottom: 5px; }
+    .msg-body table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; line-height: 1.55; }
+    .msg-body th, .msg-body td { border: 1px solid var(--border-light); padding: 9px 12px; text-align: left; vertical-align: top; min-width: 90px; }
+    .msg-body th { background: var(--bg-elevated); color: #fff; }
+    .msg-body tr:nth-child(even) td { background: rgba(255,255,255,0.018); }
+    .msg-body strong { color: #bfdbfe; }
+    .msg-body code { background: #0b1018; border: 1px solid var(--border-light); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+    .msg-body pre { background: #0b1018; border: 1px solid var(--border-light); border-radius: 8px; padding: 12px; overflow-x: auto; }
+    .msg-body blockquote { margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--border-strong); color: var(--text-soft); background: rgba(255,255,255,.02); }
+    .msg-body hr { border: none; border-top: 1px solid var(--border-light); margin: 16px 0; }
+    .msg.typing { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 14px; padding: 14px 20px; }
+    .dots { display: inline-flex; gap: 4px; }
+    .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: bounce 1.1s infinite; }
+    .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce { 0%,80%,100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-5px); opacity: 1; } }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: 12px; padding: 10px 14px; font-size: 13px; color: var(--text-soft); }
+    .chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--border-light); color: var(--text-muted); }
+    .chip.ok { color: #a7f3d0; border-color: rgba(16,185,129,.45); }
+    .chip.wait { color: #fde68a; border-color: rgba(245,158,11,.45); }
+    .chip.std { color: #fcd34d; border-color: rgba(245,158,11,.45); }
+
+    .control-bar { padding: 12px 20px 14px; border-top: 1px solid var(--border); background: var(--bg-panel); flex-shrink: 0; }
+    .control-inner { max-width: 960px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    #bossFeedback { min-height: 52px; max-height: 200px; resize: none; }
     .control-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Modals */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
-    .modal { background: #fff; width: 640px; max-width: 94vw; max-height: 88vh; overflow-y: auto; border-radius: 14px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
-    .modal h3 { margin: 0 0 12px; font-size: 17px; }
-    .rule-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+    /* ===== MODALS ===== */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 5, 10, 0.74); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 70; }
+    .modal { background: var(--bg-panel); border: 1px solid var(--border-light); color: var(--text); width: 720px; max-width: 94vw; max-height: 90vh; overflow-y: auto; border-radius: 16px; padding: 24px 26px; box-shadow: 0 30px 60px rgba(0,0,0,0.65); }
+    .modal h3 { margin: 0 0 14px; font-size: 17px; color: #fff; }
+    .modal-foot { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; position: sticky; bottom: -24px; background: var(--bg-panel); padding: 12px 0 2px; }
+    .rule-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border-light); border-radius: 9px; margin-bottom: 8px; font-size: 13px; line-height: 1.5; }
+    .modal.wide { width: 1180px; height: 86vh; display: flex; flex-direction: column; padding: 18px 20px; overflow: hidden; }
+    .mm-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .mm-head h3 { margin: 0; white-space: nowrap; }
+    .mm-head input { max-width: 300px; padding: 7px 10px; }
+    .mm-body { flex: 1; display: grid; grid-template-columns: 320px 1fr; gap: 14px; min-height: 0; }
+    .mm-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .mm-item { text-align: left; display: block; width: 100%; white-space: normal; background: var(--bg-input); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; color: var(--text-soft); font-weight: 500; }
+    .mm-item:hover { border-color: var(--border-strong); }
+    .mm-item.active { border-color: var(--primary); background: rgba(59,130,246,.08); }
+    .mm-item b { display: block; color: #fff; font-size: 13px; margin-bottom: 4px; line-height: 1.4; }
+    .mm-item small { color: var(--text-dim); font-size: 11.5px; }
+    .mm-view { overflow-y: auto; min-width: 0; }
+    .agent-model-row { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+    .note { font-size: 12px; color: var(--text-muted); line-height: 1.6; background: var(--bg-input); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+
+    #toasts { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 90; }
+    .toast { background: #162033; border: 1px solid var(--border-strong); color: #e2e8f0; font-size: 13px; font-weight: 500; padding: 10px 14px; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.5); max-width: 400px; animation: toastIn .25s ease-out; transition: opacity .3s, transform .3s; }
+    .toast.success { border-color: rgba(16,185,129,.5); } .toast.error { border-color: rgba(239,68,68,.6); color: #fecaca; }
+    .toast.out { opacity: 0; transform: translateY(6px); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } }
+
+    @media (max-width: 1100px) {
+      body { overflow: auto; height: auto; }
+      #appView { height: auto; min-height: 100vh; }
+      .topbar { height: auto; flex-wrap: wrap; padding: 10px 12px; }
+      .topbar select { width: 100%; order: 5; }
+      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .left-pane { overflow: visible; border-right: none; }
+      .chat-pane { height: 88vh; }
+      .mm-body { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- MÀN HÌNH ĐĂNG NHẬP RIÊNG TƯ -->
-  <div id="loginView">
+  <!-- ĐĂNG NHẬP -->
+  <div id="loginView" class="hidden">
     <div class="login-card">
       <h1>🏢 Văn Phòng Marketing AI</h1>
-      <p>Khu vực nội bộ — Chỉ đăng nhập bằng tài khoản quản trị của bạn.</p>
-      <label>Email</label>
-      <input type="email" id="loginEmail" placeholder="email@gmail.com" />
-      <label>Mật khẩu</label>
-      <input type="password" id="loginPassword" placeholder="••••••••" />
-      <div id="loginErr" style="color:#dc2626;font-size:12px;margin-top:8px;"></div>
-      <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="handleLogin()">Đăng nhập vào Văn phòng</button>
+      <p>Không gian điều hành chiến lược nội bộ — Đăng nhập bằng tài khoản quản trị của bạn.</p>
+      <label for="loginEmail">Email quản trị</label>
+      <input type="email" id="loginEmail" placeholder="thuonglinh26@gmail.com" autocomplete="username" />
+      <label for="loginPassword">Mật khẩu</label>
+      <input type="password" id="loginPassword" placeholder="••••••••••••" autocomplete="current-password" />
+      <div id="loginErr" style="color:#f87171;font-size:12px;margin-top:8px;min-height:16px;"></div>
+      <button class="btn-primary" style="width:100%;margin-top:12px;justify-content:center;padding:11px;" onclick="handleLogin()">Đăng nhập vào Văn phòng</button>
     </div>
   </div>
 
-  <!-- GIAO DIỆN CHÍNH -->
+  <!-- ỨNG DỤNG -->
   <div id="appView" class="hidden">
     <div class="topbar">
-      <div class="brand-title">🏢 AI Marketing Office 2D</div>
-      <select id="campaignSelect" onchange="selectCampaign(this.value)"></select>
-      <button class="btn-outline" onclick="openBrandModal()">🧠 Brand Brain & Quy tắc</button>
-      <button class="btn-outline" onclick="exportMarkdown()">📥 Tải Thành Phẩm (.md)</button>
+      <div class="brand-title"><span class="brand-dot"></span> AI Marketing Office</div>
+      <select id="campaignSelect" onchange="selectCampaign(this.value)" title="Chọn cuộc họp"></select>
+      <button class="btn-outline" onclick="openMinutesLibrary()">📚 Kho biên bản</button>
+      <button class="btn-amber" id="standupBtn" onclick="runStandup({ auto: false })">☀️ Giao ban sáng</button>
+      <button class="btn-outline" onclick="openBrandModal()">🧠 Brand Brain</button>
+      <button class="btn-outline" onclick="openSettingsModal()">⚙️ Model & Lịch họp</button>
       <div class="spacer"></div>
-      <span style="font-size:12px;color:var(--muted)">💡 Bấm vào nhân vật để Train</span>
+      <button class="btn-outline" onclick="exportMarkdown()">📥 .md</button>
       <button class="btn-outline" onclick="handleLogout()">Đăng xuất</button>
     </div>
 
-    <div class="workspace">
-      <!-- BÊN TRÁI: BẢN ĐỒ 2D + GIAO VIỆC MỚI -->
-      <div class="office-pane">
-        <div class="office-map" id="officeMap">
-          <div class="meeting-room">
-            <div class="room-label">🚪 PHÒNG HỌP CHIẾN LƯỢC</div>
-            <div class="boss-seat">👑 Sếp (Bạn)</div>
-            <div class="meeting-table">BÀN HỌP CHÍNH</div>
+    <div class="workspace" id="workspace">
+      <!-- CỘT TRÁI -->
+      <div class="left-pane">
+        <div class="floorplan-wrap" id="floorplanWrap">
+          <div class="floorplan-header">
+            <span class="title">🏢 VĂN PHÒNG 3D</span>
+            <div class="plan-tools">
+              <span class="online">● <span id="onlineCount">0</span> nhân sự</span>
+              <button class="btn-ghost" id="maxBtn" onclick="togglePlanMax()" title="Phóng to mô hình">⛶ Phóng to</button>
+              <button class="btn-ghost" id="collapseBtn" onclick="toggleFloorplan()">▴ Thu gọn</button>
+            </div>
           </div>
-
-          <!-- 4 Bàn làm việc vệ tinh -->
-          <div class="desk-zone" style="left:6%; top:64%;">💻 Bàn Research</div>
-          <div class="desk-zone" style="left:32%; top:64%;">🧭 Bàn Strategist</div>
-          <div class="desk-zone" style="left:58%; top:64%;">🎬 Bàn Content</div>
-          <div class="desk-zone" style="left:72%; top:18%;">✅ Bàn QA Duyệt</div>
-
-          <div class="plant" style="left:62%; top:7%;">🪴</div>
-          <div class="plant" style="left:90%; top:82%;">🪴</div>
-          <div class="plant" style="left:2%; top:84%;">☕</div>
-
-          <!-- Nhân vật 2D sẽ được vẽ tự động tại đây -->
-          <div id="agentsLayer"></div>
+          <div class="plan3d" id="plan3d">
+            <div class="p3-scaler" id="p3Scaler">
+              <div class="p3-world" id="p3World"></div>
+            </div>
+          </div>
         </div>
 
         <div class="brief-card">
-          <div style="font-weight:700;font-size:14px;margin-bottom:6px;">📋 Mở Cuộc Họp Mới Với Marketing Leader</div>
-          <div class="brief-grid">
-            <div>
-              <label>Tên chiến dịch / Tháng</label>
-              <input id="newTitle" placeholder="VD: Kế hoạch Content B2B Tháng 1" />
-              <label>Mục tiêu / Chủ đề giao cho Leader</label>
-              <textarea id="newGoal" placeholder="VD: Đánh vào nỗi đau lỗi hỏng hóc kỹ thuật, tăng lead khách chủ xưởng..."></textarea>
-            </div>
-            <div>
-              <label>Tài liệu kỹ thuật / Ghi chú thật riêng buổi họp này (Chống AI bịa)</label>
-              <textarea id="newDocs" style="min-height:118px;" placeholder="Dán thông số kỹ thuật, 3 lỗi thực tế khách hay hỏi, câu hỏi của sale..."></textarea>
+          <div class="brief-head">
+            <strong>📋 Giao Việc Cho Marketing Leader</strong>
+            <div class="seg">
+              <button class="tab-btn active" id="tabGoalBtn" onclick="switchBriefTab('goal')">1. Mục tiêu</button>
+              <button class="tab-btn" id="tabDocsBtn" onclick="switchBriefTab('docs')">2. Tài liệu & Link <span class="tab-count hidden" id="docsCount">✓</span></button>
             </div>
           </div>
-          <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+
+          <div id="briefTabGoal" class="brief-panel">
+            <label for="newTitle" style="margin-top:6px;">Tên chiến dịch / Tháng</label>
+            <input id="newTitle" placeholder="VD: Kế hoạch Content B2B Máy in UV Tháng 1" />
+            <label for="newGoal">Mục tiêu & Yêu cầu gửi Leader</label>
+            <textarea id="newGoal" placeholder="VD: Tập trung nỗi đau hỏng đầu phun, khách chủ xưởng in bạt & quảng cáo. Cần 12 bài FB + 8 kịch bản TikTok..."></textarea>
+          </div>
+
+          <div id="briefTabDocs" class="brief-panel hidden">
+            <label for="newDocs" style="margin-top:6px;">Tài liệu kỹ thuật / Ghi chú thực tế (dán dạng chữ — chống AI bịa thông số)</label>
+            <textarea id="newDocs" placeholder="## Thông số máy&#10;| Hạng mục | Giá trị |&#10;|---|---|&#10;| Khổ in | ... |&#10;&#10;## 3 lỗi khách hay hỏi&#10;- ...&#10;&#10;## Câu hỏi của đội sale&#10;- ..."></textarea>
+            <div class="field-meta"><span>Mẹo: dùng tiêu đề ## và bảng | | để AI đọc chính xác nhất</span><span id="docsMeta">0 ký tự</span></div>
+            <label for="newLinks">🔗 Link tham khảo (mỗi dòng 1 link — Leader & Researcher sẽ tự mở đọc)</label>
+            <textarea id="newLinks" placeholder="https://mayincongnghieppttv.com.vn/...&#10;https://..."></textarea>
+          </div>
+
+          <div class="brief-foot">
+            <label class="check"><input type="checkbox" id="autoChainChk" checked /> ⏩ Cả team họp liền mạch đến hết</label>
             <button class="btn-primary" id="startMeetingBtn" onclick="startNewCampaign()">▶ Triệu tập Phòng Họp & Giao Leader</button>
           </div>
         </div>
       </div>
 
-      <!-- BÊN PHẢI: PHÒNG HỌP TRỰC TIẾP & QUYỀN KIỂM SOÁT CỦA SẾP -->
+      <!-- CỘT PHẢI -->
       <div class="chat-pane">
         <div class="chat-header">
-          <div>
-            <strong id="activeCampaignTitle" style="font-size:14px;">Chưa chọn cuộc họp</strong>
+          <div class="row">
+            <div class="chat-title" id="activeCampaignTitle">Chưa chọn cuộc họp</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="step-badge" id="stepBadge">Sẵn sàng</span>
+              <button class="btn-ghost" id="focusBtn" onclick="toggleFocus()">⤢ Mở rộng khung đọc</button>
+            </div>
           </div>
-          <span class="step-badge" id="stepBadge">Sẵn sàng</span>
+          <div class="tracker" id="stepTracker"></div>
+          <div class="view-tabs">
+            <button class="view-tab active" data-view="log" onclick="switchView('log')">💬 Diễn biến họp</button>
+            <button class="view-tab" data-view="results" onclick="switchView('results')">📦 Kết quả <span class="cnt" id="resultsCnt">0/5</span></button>
+            <button class="view-tab" data-view="minutes" onclick="switchView('minutes')">📑 Biên bản <span class="cnt" id="minutesCnt">0</span></button>
+          </div>
         </div>
 
-        <div class="chat-log" id="chatLog">
-          <div style="color:var(--muted);font-size:13px;text-align:center;margin-top:40px;">
-            Nhập mục tiêu ở khung bên trái để bắt đầu cuộc họp với Marketing Leader,<br/>hoặc bấm trực tiếp vào nhân vật trên bản đồ 2D để nạp bài mẫu đào tạo.
-          </div>
-        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-log hidden" id="resultsView"></div>
+        <div class="chat-log hidden" id="minutesView"></div>
 
         <div class="control-bar">
-          <textarea id="bossFeedback" style="min-height:54px;" placeholder="Gõ chỉ đạo của bạn khi thấy AI đi lệch hướng (VD: Rút gọn Hook 3 giây đầu, tập trung vào độ bền thay vì giá rẻ)..."></textarea>
-          <div class="control-actions">
-            <button class="btn-success" id="nextStepBtn" onclick="runNextStep()" disabled>▶ Duyệt & Chạy bước tiếp</button>
-            <button class="btn-danger" id="redoStepBtn" onclick="interveneAndRedo()" disabled>✋ Phanh & Làm lại theo chỉ đạo</button>
-            <button class="btn-outline" onclick="saveAsRule()">📌 Lưu chỉ đạo thành Quy tắc</button>
+          <div class="control-inner">
+            <textarea id="bossFeedback" placeholder="Gõ chỉ đạo của Sếp khi muốn chỉnh hướng (VD: Rút gọn Hook 3 giây đầu, đổi xưng hô thành anh/chị chủ xưởng)..."></textarea>
+            <div class="control-actions">
+              <button class="btn-success" id="nextStepBtn" onclick="runNextStep()" disabled>▶ Duyệt & Chạy bước tiếp</button>
+              <button class="btn-outline" id="autoRunBtn" onclick="toggleAutoRun()" disabled>⏩ Họp liền mạch</button>
+              <button class="btn-danger" id="redoStepBtn" onclick="interveneAndRedo()" disabled>✋ Phanh & Làm lại theo chỉ đạo</button>
+              <button class="btn-outline" onclick="saveAsRule()">📌 Lưu chỉ đạo thành Quy tắc</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+  <div id="planBackdrop" class="hidden" onclick="togglePlanMax()"></div>
 
-  <!-- MODAL ĐÀO TẠO NHÂN SỰ (BẤM VÀO NHÂN VẬT 2D) -->
+  <!-- MODAL ĐÀO TẠO -->
   <div id="agentModal" class="modal-backdrop hidden">
     <div class="modal">
       <h3 id="amTitle">Đào tạo nhân sự</h3>
       <input type="hidden" id="amCode" />
-      <label>Model AI sử dụng (VD: gemini-2.5-flash hoặc gemini-2.5-pro)</label>
+      <label for="amModel">Model AI sử dụng (VD: gemini-4-hydrogen)</label>
       <input id="amModel" />
-      <label>Tư duy & Nhiệm vụ cốt lõi (System Prompt)</label>
-      <textarea id="amPrompt" style="min-height:100px;"></textarea>
-      <label>Khung đầu ra bắt buộc (Output Template)</label>
-      <textarea id="amTemplate" style="min-height:80px;"></textarea>
-      <label>Bài mẫu chuẩn B2B (Few-shot Examples — Càng sát thực tế AI viết càng chuẩn)</label>
-      <textarea id="amFewShot" style="min-height:120px;" placeholder="Dán 1–2 bài đăng hoặc kịch bản video thực tế bạn ưng ý nhất vào đây..."></textarea>
-      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+      <label for="amPrompt">Tư duy & Nhiệm vụ cốt lõi (System Prompt)</label>
+      <textarea id="amPrompt" style="min-height:120px;"></textarea>
+      <label for="amTemplate">Khung đầu ra bắt buộc (Output Template)</label>
+      <textarea id="amTemplate" style="min-height:100px;"></textarea>
+      <label for="amFewShot">Bài mẫu chuẩn B2B (Few-shot Examples)</label>
+      <textarea id="amFewShot" style="min-height:160px;" placeholder="Dán 1–2 bài đăng hoặc kịch bản video thực tế bạn ưng ý nhất vào đây..."></textarea>
+      <div class="modal-foot">
         <button class="btn-outline" onclick="closeModal('agentModal')">Đóng</button>
         <button class="btn-primary" onclick="saveAgentTraining()">💾 Lưu đào tạo</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL BRAND BRAIN & SỔ TAY QUY TẮC -->
+  <!-- MODAL BRAND BRAIN -->
   <div id="brandModal" class="modal-backdrop hidden">
     <div class="modal">
       <h3>🧠 Hồ Sơ Thương Hiệu (Brand Brain) & Sổ Tay Quy Tắc</h3>
       <input type="hidden" id="bbId" />
-      <label>Tên thương hiệu</label>
-      <input id="bbName" />
-      <label>Thông tin sản phẩm / Dịch vụ cốt lõi</label>
-      <textarea id="bbProduct"></textarea>
-      <label>Chân dung khách hàng B2B & Cách xưng hô chuẩn</label>
-      <textarea id="bbAudience"></textarea>
-      <label>Giọng văn thương hiệu (Brand Voice)</label>
-      <input id="bbVoice" />
-      <label>Luật cấm (Negative Constraints)</label>
-      <textarea id="bbNegative"></textarea>
-      <label>Thông tin liên hệ & CTA chuẩn</label>
-      <input id="bbCta" />
-
-      <h4 style="margin:16px 0 8px;font-size:14px;">📌 Sổ tay kinh nghiệm đã lưu (AI tự đọc mỗi cuộc họp)</h4>
+      <label for="bbName">Tên thương hiệu</label><input id="bbName" />
+      <label for="bbProduct">Thông tin sản phẩm / Dịch vụ cốt lõi</label><textarea id="bbProduct" style="min-height:90px;"></textarea>
+      <label for="bbAudience">Chân dung khách hàng B2B & Cách xưng hô chuẩn</label><textarea id="bbAudience" style="min-height:80px;"></textarea>
+      <label for="bbVoice">Giọng văn thương hiệu (Brand Voice)</label><input id="bbVoice" />
+      <label for="bbNegative">Luật cấm (Negative Constraints)</label><textarea id="bbNegative" style="min-height:70px;"></textarea>
+      <label for="bbCta">Thông tin liên hệ & CTA chuẩn</label><input id="bbCta" />
+      <h4 style="margin:20px 0 8px;font-size:14px;color:#fff;">📌 Sổ tay kinh nghiệm đã lưu (AI tự đọc mỗi cuộc họp)</h4>
       <div id="rulesList"></div>
-
-      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+      <div class="modal-foot">
         <button class="btn-outline" onclick="closeModal('brandModal')">Đóng</button>
         <button class="btn-primary" onclick="saveBrandBrain()">💾 Lưu Brand Brain</button>
       </div>
     </div>
   </div>
 
+  <!-- MODAL MODEL & LỊCH HỌP -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>⚙️ Model AI & Lịch họp tự động</h3>
+      <div id="agentModels"></div>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button class="btn-outline" onclick="fillAllModels()">⚡ Điền gemini-4-hydrogen cho cả team</button>
+      </div>
+      <h4 style="margin:20px 0 8px;font-size:14px;color:#fff;">☀️ Giao ban sáng 9:00</h4>
+      <label class="check"><input type="checkbox" id="autoStandupChk" /> Tự họp giao ban khi mở app sau 9:00 (nếu hôm nay chưa họp)</label>
+      <div class="note">
+        Để họp <b>đúng 9h kể cả khi không mở app</b>, cần bật lịch chạy trên Vercel (file <code>api/daily-standup.js</code> + <code>vercel.json</code>). Trên gói Hobby, Vercel chạy trong khung 9:00–9:59. Nếu lịch máy chủ đã chạy, app sẽ không họp trùng.
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('settingsModal')">Đóng</button>
+        <button class="btn-primary" onclick="saveSettings()">💾 Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KHO BIÊN BẢN -->
+  <div id="minutesModal" class="modal-backdrop hidden">
+    <div class="modal wide">
+      <div class="mm-head">
+        <h3>📚 Kho biên bản</h3>
+        <input id="mmSearch" placeholder="Tìm theo tên cuộc họp, nội dung..." oninput="renderMinutesLibrary()" />
+        <div class="seg">
+          <button class="tab-btn active" data-k="all" onclick="setMinutesFilter('all')">Tất cả</button>
+          <button class="tab-btn" data-k="campaign" onclick="setMinutesFilter('campaign')">Chiến dịch</button>
+          <button class="tab-btn" data-k="standup" onclick="setMinutesFilter('standup')">Giao ban</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn-outline" onclick="closeModal('minutesModal')">Đóng</button>
+      </div>
+      <div class="mm-body">
+        <div class="mm-list" id="mmList"></div>
+        <div class="mm-view" id="mmView"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+
   <script>
-    // ====== CẤU HÌNH SUPABASE (CHỈ CẦN THAY DÒNG SUPABASE_KEY BÊN DƯỚI) ======
     const SUPABASE_URL = "https://ecqwkbnrkhsfmixurqdk.supabase.co";
-    const SUPABASE_KEY = "DAN_KEY_SUPABASE_CUA_BAN_VAO_DAY";
-    // =========================================================================
+    const SUPABASE_KEY = "sb_publishable_vqPZG9cI_vac4KJ67sIU2A_f_s_bv_o";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const STEP_ORDER = ["leader", "researcher", "strategist", "creator", "qa"];
+    const DEFAULT_MODEL = "gemini-4-hydrogen";
+    const STANDUP_PREFIX = "☀️ Giao ban sáng";
+
+    /* Toạ độ sàn (đơn vị = px của mô hình 1000×620). Điểm = chỗ đứng/ngồi của nhân vật.
+       Mỗi điểm chừa sàn trống phía sau ~75px để thẻ tên không chạm đồ vật hay chữ khác. */
     const AGENT_META = {
-      leader:     { icon: "👔", desk: { left: 46, top: 27 }, meet: { left: 46, top: 27 }, temp: 0.3 },
-      researcher: { icon: "🕵️", desk: { left: 16, top: 75 }, meet: { left: 32, top: 43 }, temp: 0.3 },
-      strategist: { icon: "🧭", desk: { left: 42, top: 75 }, meet: { left: 42, top: 43 }, temp: 0.6 },
-      creator:    { icon: "🎬", desk: { left: 68, top: 75 }, meet: { left: 52, top: 43 }, temp: 0.6 },
-      qa:         { icon: "✅", desk: { left: 82, top: 29 }, meet: { left: 54, top: 27 }, temp: 0.3 }
+      leader:     { icon: "👔", desk: { x: 440, y: 158 }, meet: { x: 790, y: 382 }, temp: 0.3 },
+      researcher: { icon: "🕵️", desk: { x: 130, y: 158 }, meet: { x: 928, y: 382 }, temp: 0.3 },
+      strategist: { icon: "🧭", desk: { x: 114, y: 388 }, meet: { x: 790, y: 457 }, temp: 0.6 },
+      creator:    { icon: "🎬", desk: { x: 466, y: 388 }, meet: { x: 928, y: 457 }, temp: 0.6 },
+      qa:         { icon: "✅", desk: { x: 680, y: 362 }, meet: { x: 790, y: 532 }, temp: 0.3 }
     };
+    const SPARE_SPOTS = [{ desk: { x: 296, y: 452 }, meet: { x: 928, y: 532 } }];
+    const BOSS_POS = { x: 892, y: 162 };
 
     let agents = [];
     let brandBrain = null;
@@ -298,208 +476,634 @@
     let campaigns = [];
     let activeCampaign = null;
     let meetingLogs = [];
+    let minutesList = [];
+    let minutesReady = true;
     let workingAgentCode = null;
+    let meetingNote = "";
+    let justDoneCode = null, justDoneTimer = null;
+    let autoRunning = false, stopAfterStep = false;
+    let standupRunning = false;
+    let currentView = "log";
+    let mmFilter = "all", mmSelectedId = null;
+    const nodeEls = {};
 
-    // 1. KIỂM TRA ĐĂNG NHẬP
-    async function initAuth() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (session) showApp();
-      else document.getElementById("loginView").classList.remove("hidden");
+    /* ---------- tiện ích ---------- */
+    const $ = id => document.getElementById(id);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function shortNameOf(ag) { return (ag?.name || "").split("•")[0].trim(); }
+    function metaFor(code, i = 0) {
+      if (AGENT_META[code]) return AGENT_META[code];
+      const s = SPARE_SPOTS[i % SPARE_SPOTS.length];
+      return { icon: "🤖", desk: s.desk, meet: s.meet, temp: 0.4 };
     }
-
-    async function handleLogin() {
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const errEl = document.getElementById("loginErr");
-      errEl.textContent = "Đang đăng nhập...";
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) errEl.textContent = "Sai email hoặc mật khẩu: " + error.message;
-      else showApp();
+    function md(text) {
+      const raw = window.marked ? marked.parse(text || "") : esc(text || "").replace(/\n/g, "<br/>");
+      return window.DOMPurify ? DOMPurify.sanitize(raw) : raw;
     }
-
-    async function handleLogout() {
-      await sb.auth.signOut();
-      location.reload();
+    function toast(msg, type = "info") {
+      const t = document.createElement("div");
+      t.className = "toast " + type; t.textContent = msg;
+      $("toasts").appendChild(t);
+      setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 320); }, type === "error" ? 5500 : 3200);
     }
-
-    async function showApp() {
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-      await loadAllData();
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function fmtVN(d) { return new Date(d).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }); }
+    function vnParts(d = new Date()) {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+        .formatToParts(d).map(x => [x.type, x.value]));
+      return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour % 24, min: +p.minute };
     }
-
-    // 2. TẢI DỮ LIỆU TỪ SUPABASE
-    async function loadAllData() {
-      const [agRes, bbRes, rlRes, cpRes] = await Promise.all([
-        sb.from("agents").select("*"),
-        sb.from("brand_brain").select("*").limit(1),
-        sb.from("learned_rules").select("*").eq("is_active", true).order("created_at", { ascending: false }),
-        sb.from("campaigns").select("*").order("created_at", { ascending: false })
-      ]);
-
-      agents = (agRes.data || []).sort((a, b) => STEP_ORDER.indexOf(a.code) - STEP_ORDER.indexOf(b.code));
-      brandBrain = bbRes.data?.[0] || null;
-      learnedRules = rlRes.data || [];
-      campaigns = cpRes.data || [];
-
-      renderAgentsOnMap();
-      renderCampaignDropdown();
-      if (campaigns.length > 0 && !activeCampaign) {
-        await selectCampaign(campaigns[0].id);
-      }
+    function vnDateStr(d = new Date()) { const p = vnParts(d); return `${String(p.d).padStart(2, "0")}/${String(p.m).padStart(2, "0")}/${p.y}`; }
+    function vnDayStartUTC(offsetDays = 0) { const p = vnParts(); return new Date(Date.UTC(p.y, p.m - 1, p.d + offsetDays) - 7 * 3600 * 1000); }
+    function standupTitle() { return `${STANDUP_PREFIX} ${vnDateStr()}`; }
+    function isStandup(c) { return (c?.title || "").startsWith(STANDUP_PREFIX); }
+    function extractUrls(text) { return [...new Set((String(text || "").match(/https?:\/\/[^\s)>\]"'`]+/g) || []))].slice(0, 10); }
+    function downloadText(name, content) {
+      const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name.replace(/[^a-zA-Z0-9\u00C0-\u1EF9]+/g, "-").replace(/^-+|-+$/g, "") + ".md";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }
-
-    // 3. VẼ NHÂN VẬT 2D TRÊN BẢN ĐỒ GATHER TOWN
-    function renderAgentsOnMap(bubbles = {}) {
-      const layer = document.getElementById("agentsLayer");
-      layer.innerHTML = "";
-      agents.forEach(ag => {
-        const meta = AGENT_META[ag.code] || { icon: "🤖", desk: { left: 50, top: 50 }, meet: { left: 40, top: 30 } };
-        const isWorking = workingAgentCode === ag.code;
-        const pos = isWorking ? meta.meet : meta.desk;
-        const div = document.createElement("div");
-        div.className = "agent-node" + (isWorking ? " working" : "");
-        div.style.left = pos.left + "%";
-        div.style.top = pos.top + "%";
-        div.onclick = () => openAgentModal(ag.code);
-        div.innerHTML = `
-          ${bubbles[ag.code] ? `<div class="agent-bubble">${bubbles[ag.code]}</div>` : ""}
-          <div class="agent-avatar" style="background:${ag.avatar_color || '#2563eb'}">${meta.icon}</div>
-          <div class="agent-tag">${ag.name}</div>
-        `;
-        layer.appendChild(div);
-      });
-    }
-
-    function renderCampaignDropdown() {
-      const sel = document.getElementById("campaignSelect");
-      sel.innerHTML = campaigns.length
-        ? campaigns.map(c => `<option value="${c.id}" ${activeCampaign?.id === c.id ? "selected" : ""}>📁 ${c.title}</option>`).join("")
-        : `<option value="">-- Chưa có cuộc họp nào --</option>`;
-    }
-
-    async function selectCampaign(id) {
-      if (!id) return;
-      activeCampaign = campaigns.find(c => c.id === id) || null;
-      if (!activeCampaign) return;
-      document.getElementById("activeCampaignTitle").textContent = activeCampaign.title;
-      const { data } = await sb.from("meeting_logs").select("*").eq("campaign_id", id).order("created_at", { ascending: true });
-      meetingLogs = data || [];
-      renderChatLog();
-      updateControlButtons();
-    }
-
-    function renderChatLog() {
-      const box = document.getElementById("chatLog");
-      if (!meetingLogs.length) {
-        box.innerHTML = `<div style="color:var(--muted);text-align:center;margin-top:30px;">Chưa có tin nhắn trong phiên họp này.</div>`;
-        return;
-      }
-      box.innerHTML = meetingLogs.map(m => {
-        const isBoss = m.sender_type === "boss";
-        const ag = agents.find(a => a.code === m.agent_code);
-        const title = isBoss ? "👑 Sếp (Bạn)" : (ag ? `${AGENT_META[ag.code]?.icon || "🤖"} ${ag.name}` : "Hệ thống");
-        const htmlBody = window.marked ? marked.parse(m.message_content || "") : (m.message_content || "").replace(/\n/g, "<br/>");
-        return `
-          <div class="msg ${isBoss ? "boss" : ""}">
-            <div class="msg-head">
-              <span>${title}</span>
-              <span style="font-weight:400;color:#64748b">${m.step_name || ""}</span>
-            </div>
-            <div class="msg-body">${htmlBody}</div>
-          </div>
-        `;
-      }).join("");
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function updateControlButtons() {
-      const nextBtn = document.getElementById("nextStepBtn");
-      const redoBtn = document.getElementById("redoStepBtn");
-      const badge = document.getElementById("stepBadge");
-
-      if (!activeCampaign || workingAgentCode) {
-        nextBtn.disabled = true;
-        redoBtn.disabled = true;
-        if (workingAgentCode) badge.textContent = "Đang họp: " + workingAgentCode.toUpperCase();
-        return;
-      }
-
-      const step = activeCampaign.current_step;
-      if (step === "done") {
-        badge.textContent = "✅ Đã hoàn tất buổi họp";
-        nextBtn.disabled = true;
-        nextBtn.textContent = "✅ Đã xong toàn bộ quy trình";
-        redoBtn.disabled = false;
-      } else {
-        const nextAg = agents.find(a => a.code === step);
-        badge.textContent = "Chờ duyệt bước: " + (nextAg?.name || step);
-        nextBtn.disabled = false;
-        nextBtn.textContent = `▶ Duyệt & Chạy bước tiếp (${nextAg?.name || step})`;
-        redoBtn.disabled = meetingLogs.filter(m => m.sender_type === "agent").length === 0;
-      }
-    }
-
-    // 4. BẮT ĐẦU CUỘC HỌP MỚI
-    async function startNewCampaign() {
-      const title = document.getElementById("newTitle").value.trim();
-      const goal = document.getElementById("newGoal").value.trim();
-      const docs = document.getElementById("newDocs").value.trim();
-      if (!title || !goal) return alert("Vui lòng nhập Tên chiến dịch và Mục tiêu giao cho Leader!");
-
-      const fullBrief = `**MỤC TIÊU / CHỦ ĐỀ:**\n${goal}` + (docs ? `\n\n**TÀI LIỆU KỸ THUẬT / GHI CHÚ THỰC TẾ:**\n${docs}` : "");
-      const { data: camp, error } = await sb.from("campaigns").insert({
-        title, brief_input: fullBrief, status: "meeting", current_step: "leader"
-      }).select().single();
-
-      if (error) return alert("Lỗi tạo chiến dịch: " + error.message);
-
-      campaigns.unshift(camp);
-      activeCampaign = camp;
-      renderCampaignDropdown();
-      document.getElementById("activeCampaignTitle").textContent = camp.title;
-
-      const { data: logRow } = await sb.from("meeting_logs").insert({
-        campaign_id: camp.id, sender_type: "boss", step_name: "Giao việc ban đầu", message_content: fullBrief
-      }).select().single();
-
-      meetingLogs = logRow ? [logRow] : [];
-      renderChatLog();
-      document.getElementById("newTitle").value = "";
-      document.getElementById("newGoal").value = "";
-      document.getElementById("newDocs").value = "";
-
-      await executeAgentStep("leader");
-    }
-
-    // 5. CHẠY TỪNG AGENT & GỌI /api/gemini
-    async function executeAgentStep(agentCode, bossDirective = "") {
-      const ag = agents.find(a => a.code === agentCode);
-      if (!ag || !activeCampaign) return;
-
-      workingAgentCode = agentCode;
-      renderAgentsOnMap({ [agentCode]: "Đang vào phòng họp phân tích..." });
-      updateControlButtons();
-
-      try {
-        const relevantRules = learnedRules
-          .filter(r => !r.agent_code || r.agent_code === agentCode)
-          .map(r => `- ${r.rule_content}`).join("\n");
-
-        const systemInstruction = [
-          `VAI TRÒ: ${ag.name} (${ag.role_title})`,
-          `NHIỆM VỤ:\n${ag.system_prompt}`,
-          brandBrain ? `HỒ SƠ THƯƠNG HIỆU (BRAND BRAIN):
+    function brandBlock() {
+      if (!brandBrain) return "";
+      return `HỒ SƠ THƯƠNG HIỆU (BRAND BRAIN):
 - Thương hiệu: ${brandBrain.brand_name}
 - Sản phẩm/Kỹ thuật: ${brandBrain.product_info}
 - Khách hàng & Xưng hô: ${brandBrain.target_audience}
 - Giọng văn: ${brandBrain.brand_voice}
 - LUẬT CẤM: ${brandBrain.negative_constraints}
-- CTA/Liên hệ: ${brandBrain.cta_contact}` : "",
+- CTA/Liên hệ: ${brandBrain.cta_contact}`;
+    }
+    function teamList() {
+      return agents.filter(a => a.code !== "leader").map(a => `${shortNameOf(a) || a.code} (${a.role_title || a.code})`).join(", ");
+    }
+
+    /* ---------- gọi Gemini qua /api/gemini, tự thử lại khi quá tải ---------- */
+    async function callGemini(payload) {
+      const waits = [0, 4000, 10000, 20000];
+      let lastErr = null;
+      for (let i = 0; i < waits.length; i++) {
+        if (waits[i]) { toast(`Gemini đang bận — tự thử lại lần ${i} sau ${waits[i] / 1000}s…`); await sleep(waits[i]); }
+        let res, data = {};
+        try {
+          res = await fetch("/api/gemini", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          try { data = await res.json(); } catch (e) {}
+        } catch (netErr) { lastErr = netErr; continue; }
+        if (res.ok && data.text) return data.text;
+        const msg = data.error || `HTTP ${res.status}`;
+        lastErr = new Error(msg);
+        const retryable = res.status === 429 || res.status >= 500 || /overload|exhaust|unavailable|rate|quota|timeout/i.test(msg);
+        if (!retryable) break;
+      }
+      throw lastErr || new Error("Lỗi gọi AI");
+    }
+
+    /* ================================================================
+       MÔ HÌNH VĂN PHÒNG 3D (CSS 3D thật: sàn + khối có chiều cao + phối cảnh)
+       ================================================================ */
+    const C = {
+      wood:  { top: "linear-gradient(135deg,#a8703c,#7f4c22)", s: "#5f3817", side: "#4e2c11" },
+      dwood: { top: "linear-gradient(135deg,#7a4520,#5e3416)", s: "#4a290f", side: "#3c210b" },
+      wall:  { top: "#f8fafc", s: "#e3e7ed", side: "#cfd6df" },
+      glass: { top: "rgba(186,230,253,.75)", s: "rgba(125,211,252,.38)", side: "rgba(125,211,252,.3)" },
+      chair: { top: "#202329", s: "#101216", side: "#0b0c0f" },
+      leather: { top: "linear-gradient(135deg,#3a3f4a,#20242c)", s: "#181b21", side: "#121419" },
+      part:  { top: "#eef1f5", s: "rgba(226,232,240,.78)", side: "rgba(203,213,225,.72)" },
+      screen:{ top: "#0b0f16", s: "linear-gradient(180deg,#2b5c8f,#0f1e33)", side: "#0b0f16" },
+      white: { top: "linear-gradient(180deg,#ffffff,#e5e7eb)", s: "#7c4a21", side: "#5f3817" },
+      redsofa:{ top: "linear-gradient(135deg,#d06a5c,#9b3a30)", s: "#6e2620", side: "#5a1f1a" },
+      pot:   { top: "radial-gradient(circle,#4ade80 0 30%,#16a34a 31% 62%,#14532d 63%)", s: "#6b4a2e", side: "#563a23" }
+    };
+    function bx(x, y, w, d, h, c, extra = "") {
+      const faces = h > 0
+        ? `<i class="s" style="height:${h}px;background:${c.s}"></i><i class="wf" style="width:${h}px;background:${c.side}"></i><i class="ef" style="width:${h}px;background:${c.side}"></i>`
+        : "";
+      return `<div class="bx" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px">${faces}<i class="t" style="transform:translateZ(${h}px);background:${c.top};${extra}"></i></div>`;
+    }
+    const floor = (x, y, w, h, style) => `<div class="fl" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}"></div>`;
+    const decal = (x, y, w, h, style) => `<div class="decal" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}"></div>`;
+    const seat = (cx, cy) => bx(cx - 11, cy - 10, 22, 20, 9, C.chair, "border-radius:6px");
+    // Ghế tại chỗ nhân sự đứng: vẽ phẳng sát sàn để không bao giờ che thẻ tên
+    const flatSeat = (cx, cy) => decal(cx - 12, cy - 11, 24, 22, "background:radial-gradient(circle at 40% 35%,#3a3f4a,#15171c 70%);border-radius:7px;box-shadow:0 2px 3px rgba(0,0,0,.45)");
+    function chair(cx, cy, back) {
+      let b = "";
+      if (back === "n") b = bx(cx - 11, cy - 14, 22, 5, 22, C.chair);
+      if (back === "s") b = bx(cx - 11, cy + 9, 22, 5, 22, C.chair);
+      if (back === "w") b = bx(cx - 15, cy - 11, 5, 22, 22, C.chair);
+      if (back === "e") b = bx(cx + 10, cy - 11, 5, 22, 22, C.chair);
+      return seat(cx, cy) + b;
+    }
+    const monitor = (x, y, w = 34) => bx(x, y, w, 3, 14, C.screen);
+    const plant = (cx, cy) => bx(cx - 10, cy - 10, 20, 20, 16, C.pot, "border-radius:50%");
+    const sign = (x, y, text) => `<div class="bb sign" style="left:${x}px;top:${y}px">${text}</div>`;
+    function shelf(x, y, w, d, h) {
+      const lines = w > d ? `background-image:repeating-linear-gradient(90deg,transparent 0 16px,rgba(0,0,0,.28) 16px 18px)` : `background-image:repeating-linear-gradient(0deg,transparent 0 16px,rgba(0,0,0,.28) 16px 18px)`;
+      return bx(x, y, w, d, h, C.dwood, lines);
+    }
+    function deskCluster(x0) {
+      return bx(x0, 262, 88, 40, 16, C.wood) + bx(x0 + 92, 262, 88, 40, 16, C.wood) +
+        bx(x0, 306, 88, 40, 16, C.wood) + bx(x0 + 92, 306, 88, 40, 16, C.wood) +
+        bx(x0 - 2, 302, 184, 4, 30, C.part) + bx(x0 + 88, 262, 4, 84, 30, C.part) +
+        monitor(x0 + 27, 296) + monitor(x0 + 119, 296) + monitor(x0 + 27, 309) + monitor(x0 + 119, 309) +
+        chair(x0 + 44, 246, "n") + chair(x0 + 136, 246, "n") + flatSeat(x0 + 44, 378) + flatSeat(x0 + 136, 378);
+    }
+
+    function build3D() {
+      const carpet = "background-color:#878b92;background-image:radial-gradient(#6c7077 1px,transparent 1.5px),radial-gradient(#8e3b48 .9px,transparent 1.4px);background-size:9px 9px,23px 23px;background-position:0 0,5px 11px";
+      const red = "background-color:#7a2636;background-image:radial-gradient(#a14457 1px,transparent 1.6px),linear-gradient(45deg,rgba(255,255,255,.03) 25%,transparent 25% 75%,rgba(255,255,255,.03) 75%);background-size:8px 8px,16px 16px";
+      const lobby = "background-color:#9b917f;background-image:radial-gradient(#857b6a 1px,transparent 1.6px);background-size:11px 11px";
+      const H = 48; // chiều cao tường
+      let s = "";
+      // khối đế & sàn
+      s += floor(16, 12, 968, 608, "background:#1a1c20;box-shadow:0 30px 60px rgba(0,0,0,.6)");
+      s += floor(36, 32, 558, 556, carpet);
+      s += floor(594, 300, 12, 130, lobby);
+      s += floor(606, 32, 358, 212, red);
+      s += floor(606, 256, 136, 332, lobby);
+      s += floor(742, 518, 12, 70, lobby);
+      s += floor(754, 256, 210, 332, "background:#8f8778");
+      s += floor(640, 588, 72, 14, lobby);
+      s += decal(766, 282, 188, 296, red + ";border-radius:4px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)");
+      s += decal(658, 96, 124, 124, "background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);border-radius:6px");
+      s += decal(90, 46, 360, 190, "background:linear-gradient(180deg,rgba(186,230,253,.28),rgba(186,230,253,0));clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)");
+      s += decal(620, 300, 120, 120, "background:radial-gradient(closest-side,rgba(251,191,36,.35),rgba(251,191,36,0))");
+      s += decal(650, 566, 52, 16, "background:#2b2f36;border-radius:3px");
+
+      // KHU CHUYÊN MÔN
+      s += bx(54, 58, 152, 5, 30, C.part) + bx(54, 58, 5, 70, 30, C.part);
+      s += bx(62, 66, 140, 44, 16, C.wood) + monitor(112, 76, 36) + flatSeat(130, 148);
+      s += shelf(262, 58, 26, 140, 66);
+      s += bx(356, 66, 196, 44, 16, C.wood) + bx(522, 110, 30, 62, 16, C.wood) + monitor(422, 76, 38) + flatSeat(440, 148);
+      s += plant(574, 66);
+      s += deskCluster(70) + deskCluster(330);
+      s += plant(576, 282);
+      s += bx(54, 476, 4, 60, 30, C.part) + bx(60, 482, 130, 42, 16, C.wood) + monitor(108, 512, 34) + chair(125, 462, "n");
+      s += shelf(250, 500, 92, 60, 32);
+      s += bx(534, 476, 4, 60, 30, C.part) + bx(400, 482, 130, 42, 16, C.wood) + monitor(448, 512, 34) + chair(465, 462, "n");
+      s += plant(52, 570) + plant(578, 570);
+
+      // PHÒNG ĐIỀU HÀNH
+      s += bx(618, 92, 30, 128, 13, C.leather) + bx(618, 92, 8, 128, 26, C.leather);
+      s += bx(666, 126, 54, 60, 11, C.wood, "box-shadow:inset 0 0 0 6px rgba(0,0,0,.12)");
+      s += bx(738, 104, 34, 32, 13, C.leather) + bx(764, 104, 8, 32, 24, C.leather);
+      s += bx(738, 176, 34, 32, 13, C.leather) + bx(764, 176, 8, 32, 24, C.leather);
+      s += bx(790, 88, 62, 116, 18, C.wood, "border-radius:0 18px 18px 0") + bx(834, 118, 3, 38, 14, C.screen);
+      s += flatSeat(892, 150);
+      s += shelf(936, 56, 24, 180, 74);
+      s += plant(776, 70);
+
+      // SẢNH
+      s += bx(640, 392, 96, 30, 24, C.white);
+      s += bx(614, 468, 24, 64, 13, C.redsofa) + bx(614, 468, 7, 64, 24, C.redsofa);
+      s += plant(726, 480);
+      s += flatSeat(680, 352);
+
+      // PHÒNG HỌP
+      s += bx(824, 345, 70, 210, 18, C.wood, "border-radius:35px");
+      [382, 457, 532].forEach(y => { s += flatSeat(790, y - 10) + flatSeat(928, y - 10); });
+      s += plant(946, 570);
+
+      // TƯỜNG (tường phía trước thấp để nhìn rõ bên trong)
+      s += bx(22, 18, 88, 14, H, C.wall) + bx(110, 18, 310, 14, H, C.glass) + bx(420, 18, 230, 14, H, C.wall) + bx(650, 18, 130, 14, H, C.glass) + bx(780, 18, 198, 14, H, C.wall);
+      s += bx(22, 32, 14, 570, H, C.wall) + bx(964, 32, 14, 570, H, C.wall);
+      s += bx(22, 588, 618, 14, 12, C.wall) + bx(712, 588, 266, 14, 12, C.wall);
+      s += bx(594, 32, 12, 268, H, C.wall) + bx(594, 430, 12, 158, H, C.wall);
+      s += bx(606, 244, 74, 12, H, C.wall) + bx(730, 244, 234, 12, H, C.wall);
+      s += bx(742, 256, 12, 262, H, C.wall);
+
+      // biển tên phòng (đặt ở vùng sàn trống)
+      s += sign(300, 234, "KHU CHUYÊN MÔN");
+      s += sign(690, 86, "PHÒNG ĐIỀU HÀNH");
+      s += sign(684, 548, "SẢNH");
+      s += `<div class="bb room-banner" id="roomBanner" style="left:859px;top:302px">PHÒNG HỌP</div>`;
+
+      // điểm đo để căn khung
+      s += `<div class="mk" id="mkTL" style="left:16px;top:12px;transform:translateZ(80px)"></div><div class="mk" id="mkTR" style="left:984px;top:12px;transform:translateZ(80px)"></div>`;
+      s += `<div class="mk" id="mkBL" style="left:16px;top:620px"></div><div class="mk" id="mkBR" style="left:984px;top:620px"></div>`;
+      s += `<div id="agentsLayer" style="left:0;top:0;width:1000px;height:620px;transform-style:preserve-3d"></div>`;
+      $("p3World").innerHTML = s;
+    }
+
+    function fitPlan() {
+      const wrap = $("plan3d"), sc = $("p3Scaler");
+      if (!wrap || wrap.offsetParent === null) return;
+      sc.style.transform = "none";
+      const wr = wrap.getBoundingClientRect();
+      const pts = ["mkTL", "mkTR", "mkBL", "mkBR"].map(id => $(id).getBoundingClientRect());
+      const minX = Math.min(...pts.map(r => r.left)) - wr.left, maxX = Math.max(...pts.map(r => r.right)) - wr.left;
+      const minY = Math.min(...pts.map(r => r.top)) - wr.top, maxY = Math.max(...pts.map(r => r.bottom)) - wr.top;
+      const w = maxX - minX, h = maxY - minY, pad = 10;
+      const isMax = $("floorplanWrap").classList.contains("plan-max");
+      let s = (wr.width - pad * 2) / w;
+      if (isMax) s = Math.min(s, (wr.height - pad * 2) / h);
+      const tx = (wr.width - w * s) / 2 - minX * s;
+      const ty = isMax ? (wr.height - h * s) / 2 - minY * s : pad - minY * s;
+      sc.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+      if (!isMax) wrap.style.height = Math.round(h * s + pad * 2) + "px";
+    }
+
+    /* ---------- nhân vật ---------- */
+    function placeNode(el, p) { el.style.left = p.x + "px"; el.style.top = p.y + "px"; }
+    function ensureBossNode() {
+      if (nodeEls.__boss) return;
+      const el = document.createElement("div");
+      el.className = "bb ag3 boss";
+      el.title = "Sếp (Bạn) — Bấm để mở Brand Brain";
+      el.onclick = () => openBrandModal();
+      el.innerHTML = `<div class="av">👑</div><div class="tg">Sếp (Bạn)</div>`;
+      placeNode(el, BOSS_POS);
+      $("agentsLayer").appendChild(el);
+      nodeEls.__boss = el;
+    }
+    function ensureAgentNodes() {
+      const codes = new Set(agents.map(a => a.code));
+      Object.keys(nodeEls).forEach(c => { if (c !== "__boss" && !codes.has(c)) { nodeEls[c].remove(); delete nodeEls[c]; } });
+      agents.forEach((ag, i) => {
+        const meta = metaFor(ag.code, i);
+        let el = nodeEls[ag.code];
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "bb ag3";
+          el.onclick = () => openAgentModal(ag.code);
+          placeNode(el, meta.desk);
+          $("agentsLayer").appendChild(el);
+          nodeEls[ag.code] = el;
+        }
+        el.title = `${ag.name || ag.code}${ag.role_title ? " — " + ag.role_title : ""}\nModel: ${ag.model_name || DEFAULT_MODEL}\nBấm để đào tạo`;
+        const html = `<div class="av" style="background:${esc(ag.avatar_color || '#2563eb')}">${meta.icon}</div><div class="tg">${esc(shortNameOf(ag) || ag.code)}</div>`;
+        if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+      });
+    }
+    function renderAgentsOnMap() {
+      ensureBossNode();
+      ensureAgentNodes();
+      const meeting = !!workingAgentCode;
+      agents.forEach((ag, i) => {
+        const el = nodeEls[ag.code], meta = metaFor(ag.code, i);
+        el.style.transitionDelay = (i * 90) + "ms";
+        placeNode(el, meeting ? meta.meet : meta.desk);
+        el.classList.toggle("working", workingAgentCode === ag.code);
+        el.classList.toggle("in-meeting", meeting);
+        el.classList.toggle("done", !meeting && justDoneCode === ag.code);
+      });
+      updateRoomBanner();
+      $("onlineCount").textContent = agents.length;
+    }
+    function updateRoomBanner() {
+      const b = $("roomBanner");
+      if (!b) return;
+      b.className = "bb room-banner";
+      if (workingAgentCode) {
+        const ag = agents.find(a => a.code === workingAgentCode);
+        b.classList.add("live");
+        b.textContent = meetingNote || `🎤 ${shortNameOf(ag) || workingAgentCode} trình bày`;
+      } else if (justDoneCode) {
+        const ag = agents.find(a => a.code === justDoneCode);
+        b.classList.add("done");
+        b.textContent = `✓ ${shortNameOf(ag) || justDoneCode} xong · chờ duyệt`;
+      } else b.textContent = "PHÒNG HỌP";
+    }
+
+    /* ---------- tiện ích giao diện ---------- */
+    function switchBriefTab(tab) {
+      $("briefTabGoal").classList.toggle("hidden", tab !== "goal");
+      $("briefTabDocs").classList.toggle("hidden", tab !== "docs");
+      $("tabGoalBtn").classList.toggle("active", tab === "goal");
+      $("tabDocsBtn").classList.toggle("active", tab === "docs");
+    }
+    function updateDocsMeta() {
+      const v = $("newDocs").value, l = $("newLinks").value;
+      $("docsMeta").textContent = v.length.toLocaleString("vi-VN") + " ký tự";
+      $("docsCount").classList.toggle("hidden", !(v.trim() || l.trim()));
+    }
+    function toggleFloorplan() {
+      const w = $("floorplanWrap");
+      w.classList.toggle("collapsed");
+      const c = w.classList.contains("collapsed");
+      $("collapseBtn").textContent = c ? "▾ Mở mô hình" : "▴ Thu gọn";
+      lsSet("aimo_collapsed", c ? "1" : "0");
+      if (!c) requestAnimationFrame(fitPlan);
+    }
+    function togglePlanMax() {
+      const w = $("floorplanWrap");
+      w.classList.toggle("plan-max");
+      const on = w.classList.contains("plan-max");
+      $("planBackdrop").classList.toggle("hidden", !on);
+      $("maxBtn").textContent = on ? "✕ Thu nhỏ" : "⛶ Phóng to";
+      if (!on) $("plan3d").style.height = "";
+      requestAnimationFrame(fitPlan);
+    }
+    function toggleFocus() {
+      const ws = $("workspace");
+      ws.classList.toggle("focus");
+      $("focusBtn").textContent = ws.classList.contains("focus") ? "⤡ Hiện cột trái" : "⤢ Mở rộng khung đọc";
+      requestAnimationFrame(fitPlan);
+    }
+    function autoGrow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight + 2, 200) + "px"; }
+    function switchView(v) {
+      currentView = v;
+      document.querySelectorAll(".view-tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      $("chatLog").classList.toggle("hidden", v !== "log");
+      $("resultsView").classList.toggle("hidden", v !== "results");
+      $("minutesView").classList.toggle("hidden", v !== "minutes");
+    }
+    function refreshViews() { renderChatLog(); renderResults(); renderMinutesView(); }
+
+    /* ================= AUTH ================= */
+    async function initAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) showApp();
+      else $("loginView").classList.remove("hidden");
+    }
+    async function handleLogin() {
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+      const errEl = $("loginErr");
+      errEl.textContent = "Đang kết nối vào văn phòng...";
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) errEl.textContent = "Lỗi đăng nhập: " + error.message;
+      else showApp();
+    }
+    async function handleLogout() { await sb.auth.signOut(); location.reload(); }
+    async function showApp() {
+      $("loginView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      requestAnimationFrame(fitPlan);
+      await loadAllData();
+      maybeAutoStandup();
+      setInterval(maybeAutoStandup, 60 * 1000);
+    }
+
+    /* ================= DỮ LIỆU ================= */
+    async function loadAllData() {
+      const [agRes, bbRes, rlRes, cpRes, mmRes] = await Promise.all([
+        sb.from("agents").select("*"),
+        sb.from("brand_brain").select("*").limit(1),
+        sb.from("learned_rules").select("*").eq("is_active", true).order("created_at", { ascending: false }),
+        sb.from("campaigns").select("*").order("created_at", { ascending: false }),
+        sb.from("meeting_minutes").select("*").order("created_at", { ascending: false }).limit(300)
+      ]);
+      agents = (agRes.data || []).sort((a, b) => STEP_ORDER.indexOf(a.code) - STEP_ORDER.indexOf(b.code));
+      brandBrain = bbRes.data?.[0] || null;
+      learnedRules = rlRes.data || [];
+      campaigns = cpRes.data || [];
+      minutesReady = !mmRes.error;
+      minutesList = mmRes.data || [];
+      if (!minutesReady) toast("Chưa có bảng meeting_minutes trên Supabase — hãy chạy file supabase-setup.sql để lưu biên bản.", "error");
+
+      await migrateModelsOnce();
+      renderAgentsOnMap();
+      renderCampaignDropdown();
+      updateControlButtons();
+      refreshViews();
+      if (campaigns.length > 0 && !activeCampaign) await selectCampaign(campaigns[0].id);
+    }
+
+    // Đổi toàn bộ agent sang gemini-4-hydrogen một lần (sau đó Sếp vẫn đổi tay được trong ⚙️)
+    async function migrateModelsOnce() {
+      if (lsGet("aimo_model_migrated") === DEFAULT_MODEL) return;
+      const need = agents.filter(a => a.model_name !== DEFAULT_MODEL);
+      if (need.length) {
+        const { error } = await sb.from("agents").update({ model_name: DEFAULT_MODEL }).in("code", need.map(a => a.code));
+        if (error) { toast("Không đổi được model: " + error.message, "error"); return; }
+        need.forEach(a => a.model_name = DEFAULT_MODEL);
+        toast(`Đã chuyển ${need.length} nhân sự sang ${DEFAULT_MODEL}`, "success");
+      }
+      lsSet("aimo_model_migrated", DEFAULT_MODEL);
+    }
+
+    function renderCampaignDropdown() {
+      const sel = $("campaignSelect");
+      sel.innerHTML = campaigns.length
+        ? campaigns.map(c => `<option value="${esc(c.id)}" ${activeCampaign?.id === c.id ? "selected" : ""}>${isStandup(c) ? "" : "📁 "}${esc(c.title)}</option>`).join("")
+        : `<option value="">-- Chưa có cuộc họp nào --</option>`;
+    }
+    async function selectCampaign(id) {
+      if (!id) return;
+      activeCampaign = campaigns.find(c => String(c.id) === String(id)) || null;
+      if (!activeCampaign) return;
+      renderCampaignDropdown();
+      $("activeCampaignTitle").textContent = activeCampaign.title;
+      const { data } = await sb.from("meeting_logs").select("*").eq("campaign_id", activeCampaign.id).order("created_at", { ascending: true });
+      meetingLogs = data || [];
+      refreshViews();
+      updateControlButtons();
+    }
+
+    /* ---------- VIEW: Diễn biến ---------- */
+    function renderChatLog() {
+      const box = $("chatLog");
+      const parts = meetingLogs.map((m, i) => {
+        const isBoss = m.sender_type === "boss";
+        const ag = agents.find(a => a.code === m.agent_code);
+        const title = isBoss ? "👑 Sếp (Bạn)" : (ag ? `${metaFor(ag.code).icon} ${esc(ag.name)}` : "Hệ thống");
+        const accent = isBoss ? "" : `style="--accent:${esc(ag?.avatar_color || '#3b82f6')}"`;
+        return `<div class="msg ${isBoss ? "boss" : ""}" ${accent}>
+            <div class="msg-head"><span>${title}</span>
+              <span class="msg-meta"><span>${esc(m.step_name || "")}${m.created_at ? " · " + fmtVN(m.created_at) : ""}</span>
+              <button class="btn-ghost" onclick="copyText(meetingLogs[${i}]?.message_content)">📋 Sao chép</button></span></div>
+            <div class="msg-body">${md(m.message_content)}</div></div>`;
+      });
+      if (workingAgentCode) {
+        const ag = agents.find(a => a.code === workingAgentCode);
+        parts.push(`<div class="msg typing" style="--accent:${esc(ag?.avatar_color || '#3b82f6')}"><span class="dots"><i></i><i></i><i></i></span>${esc(meetingNote || ((ag?.name || workingAgentCode) + " đang soạn nội dung tại bàn họp…"))}</div>`);
+      }
+      if (!parts.length) {
+        box.innerHTML = activeCampaign
+          ? `<div class="empty-state"><div class="big">📭</div>Chưa có nội dung trong phiên họp này.</div>`
+          : `<div class="empty-state"><div class="big">🗂️</div>Nhập mục tiêu ở khung bên trái để triệu tập cuộc họp,<br/>hoặc bấm <b>☀️ Giao ban sáng</b> để cả team tổng kết hôm qua & đặt mục tiêu hôm nay.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="chat-inner">${parts.join("")}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+    async function copyText(t) {
+      try { await navigator.clipboard.writeText(t || ""); toast("Đã sao chép", "success"); }
+      catch (e) { toast("Trình duyệt chặn sao chép — hãy bôi đen để copy", "error"); }
+    }
+
+    /* ---------- VIEW: Kết quả (đầu ra mới nhất của từng nhân sự) ---------- */
+    function latestOutputs() {
+      return STEP_ORDER.map(code => {
+        const ag = agents.find(a => a.code === code);
+        const log = [...meetingLogs].reverse().find(m => m.sender_type === "agent" && m.agent_code === code);
+        return { code, ag, log };
+      });
+    }
+    function renderResults() {
+      const box = $("resultsView");
+      const outs = latestOutputs();
+      const doneCnt = outs.filter(o => o.log).length;
+      $("resultsCnt").textContent = `${doneCnt}/${STEP_ORDER.length}`;
+      if (!activeCampaign) { box.innerHTML = `<div class="empty-state"><div class="big">📦</div>Chọn một cuộc họp để xem kết quả.</div>`; return; }
+      if (isStandup(activeCampaign)) { box.innerHTML = `<div class="empty-state"><div class="big">☀️</div>Đây là buổi giao ban — xem tab <b>📑 Biên bản</b>.</div>`; return; }
+      const cards = outs.map((o, i) => {
+        const name = o.ag ? `${metaFor(o.code).icon} ${esc(o.ag.name)}` : esc(o.code);
+        if (!o.log) return `<div class="msg" style="opacity:.6"><div class="msg-head"><span>${i + 1}. ${name}</span><span class="chip wait">Chưa làm</span></div><div class="msg-body" style="color:var(--text-dim)">Bước này chưa chạy.</div></div>`;
+        const edited = o.log.step_name && o.log.step_name.includes("chỉ đạo");
+        return `<div class="msg" style="--accent:${esc(o.ag?.avatar_color || '#3b82f6')}">
+          <div class="msg-head"><span>${i + 1}. ${name} — Đầu ra</span>
+            <span class="msg-meta"><span class="chip ok">Đã nộp</span>${edited ? `<span class="chip wait">Đã sửa theo chỉ đạo</span>` : ""}
+            <span>${fmtVN(o.log.created_at)}</span>
+            <button class="btn-ghost" onclick="copyText(latestOutputs()[${i}].log?.message_content)">📋 Sao chép</button></span></div>
+          <div class="msg-body">${md(o.log.message_content)}</div></div>`;
+      }).join("");
+      box.innerHTML = `<div class="chat-inner">
+        <div class="toolbar"><span>Hoàn thành <b>${doneCnt}/${STEP_ORDER.length}</b> phần việc · Bước cuối do <b>QA</b> đối chiếu với Bảng phân công của Leader</span>
+          <button class="btn-outline" onclick="exportResults()">📥 Tải gói kết quả (.md)</button></div>${cards}</div>`;
+    }
+    function exportResults() {
+      if (!activeCampaign) return;
+      const outs = latestOutputs().filter(o => o.log);
+      if (!outs.length) return toast("Chưa có kết quả để tải", "error");
+      const content = `# KẾT QUẢ — ${activeCampaign.title}\n\n` + outs.map(o => `## ${o.ag?.name || o.code}\n\n${o.log.message_content}`).join("\n\n---\n\n");
+      downloadText("Ket-qua-" + activeCampaign.title, content);
+    }
+
+    /* ---------- VIEW: Biên bản của cuộc họp đang mở ---------- */
+    function minutesOf(camp) { return camp ? minutesList.filter(m => String(m.campaign_id) === String(camp.id)) : []; }
+    function renderMinutesView() {
+      const box = $("minutesView");
+      const list = minutesOf(activeCampaign);
+      $("minutesCnt").textContent = list.length;
+      if (!activeCampaign) { box.innerHTML = `<div class="empty-state"><div class="big">📑</div>Chọn một cuộc họp để xem biên bản.</div>`; return; }
+      if (!minutesReady) { box.innerHTML = `<div class="empty-state"><div class="big">⚠️</div>Chưa có bảng <code>meeting_minutes</code>. Hãy chạy file <b>supabase-setup.sql</b> trong Supabase → SQL Editor.</div>`; return; }
+      const done = activeCampaign.current_step === "done";
+      const genBtn = `<button class="btn-primary" ${workingAgentCode ? "disabled" : ""} onclick="generateMinutes(activeCampaign)">${list.length ? "🔄 Lập lại biên bản" : "📑 Lập biên bản ngay"}</button>`;
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-state"><div class="big">📑</div>${done ? "Cuộc họp đã xong nhưng chưa có biên bản." : "Biên bản sẽ <b>tự lập</b> khi QA hoàn tất bước cuối.<br/>Bạn cũng có thể lập biên bản tạm ngay bây giờ."}<div style="margin-top:14px">${genBtn}</div></div>`;
+        return;
+      }
+      const m = list[0];
+      box.innerHTML = `<div class="chat-inner">
+        <div class="toolbar"><span>${list.length > 1 ? `Bản mới nhất · có ${list.length} phiên bản trong 📚 Kho biên bản` : "Biên bản đã lưu trên ứng dụng"}</span>
+          <span style="display:flex;gap:6px;flex-wrap:wrap">${genBtn}
+          <button class="btn-outline" onclick="copyText(minutesOf(activeCampaign)[0]?.content_md)">📋 Sao chép</button>
+          <button class="btn-outline" onclick="downloadMinutes('${esc(m.id)}')">📥 .md</button>
+          <button class="btn-outline" onclick="printMinutes('${esc(m.id)}')">🖨️ In / PDF</button></span></div>
+        <div class="msg minutes"><div class="msg-body">${md(m.content_md)}</div></div></div>`;
+    }
+
+    /* ---------- trạng thái & nút ---------- */
+    function renderStepTracker() {
+      const box = $("stepTracker");
+      if (!activeCampaign || isStandup(activeCampaign)) { box.innerHTML = activeCampaign ? `<span class="chip std">☀️ Buổi giao ban sáng</span>` : ""; return; }
+      const cur = activeCampaign.current_step;
+      const curIdx = cur === "done" ? STEP_ORDER.length : STEP_ORDER.indexOf(cur);
+      box.innerHTML = STEP_ORDER.map((code, i) => {
+        const ag = agents.find(a => a.code === code);
+        let st = i < curIdx ? "done" : (i === curIdx ? "current" : "");
+        if (workingAgentCode === code) st = "working";
+        return `<span class="step-pill ${st}" title="${esc(ag?.name || code)}"><b>${st === "done" ? "✓" : i + 1}</b>${esc(shortNameOf(ag) || code)}</span>`;
+      }).join(`<span class="step-sep"></span>`);
+    }
+    function updateControlButtons() {
+      const nextBtn = $("nextStepBtn"), redoBtn = $("redoStepBtn"), autoBtn = $("autoRunBtn"), badge = $("stepBadge");
+      $("startMeetingBtn").disabled = !!workingAgentCode || autoRunning;
+      $("standupBtn").disabled = !!workingAgentCode || autoRunning;
+      renderStepTracker();
+      const step = activeCampaign?.current_step;
+      autoBtn.textContent = autoRunning ? (stopAfterStep ? "⏳ Sẽ dừng sau bước này" : "⏸ Dừng sau bước này") : "⏩ Họp liền mạch";
+      autoBtn.disabled = autoRunning ? stopAfterStep : (!activeCampaign || step === "done" || !!workingAgentCode || isStandup(activeCampaign));
+
+      if (!activeCampaign || workingAgentCode) {
+        nextBtn.disabled = true; redoBtn.disabled = true;
+        if (workingAgentCode) {
+          const ag = agents.find(a => a.code === workingAgentCode);
+          badge.textContent = meetingNote ? "📑 " + meetingNote : "🎤 Đang họp: " + (shortNameOf(ag) || workingAgentCode.toUpperCase());
+        } else badge.textContent = "Sẵn sàng";
+        return;
+      }
+      if (step === "done") {
+        badge.textContent = "✅ Đã hoàn tất buổi họp";
+        nextBtn.disabled = true;
+        nextBtn.textContent = "✅ Đã xong toàn bộ quy trình";
+        redoBtn.disabled = isStandup(activeCampaign);
+      } else {
+        const nextAg = agents.find(a => a.code === step);
+        badge.textContent = "Chờ duyệt: " + (nextAg?.name || step);
+        nextBtn.disabled = autoRunning;
+        nextBtn.textContent = `▶ Duyệt & Chạy bước tiếp (${(nextAg?.name || step).split("•")[0].trim()})`;
+        redoBtn.disabled = autoRunning || meetingLogs.filter(m => m.sender_type === "agent").length === 0;
+      }
+    }
+
+    /* ================= LUỒNG HỌP ================= */
+    async function startNewCampaign() {
+      const title = $("newTitle").value.trim();
+      const goal = $("newGoal").value.trim();
+      const docs = $("newDocs").value.trim();
+      const links = extractUrls($("newLinks").value);
+      if (!title || !goal) { switchBriefTab("goal"); return toast("Vui lòng nhập Tên chiến dịch và Mục tiêu giao cho Leader!", "error"); }
+
+      const fullBrief = `**MỤC TIÊU / CHỦ ĐỀ:**\n${goal}` +
+        (docs ? `\n\n**TÀI LIỆU KỸ THUẬT / GHI CHÚ THỰC TẾ:**\n${docs}` : "") +
+        (links.length ? `\n\n**LINK THAM KHẢO (AI tự mở đọc):**\n${links.map(u => "- " + u).join("\n")}` : "");
+      const { data: camp, error } = await sb.from("campaigns").insert({
+        title, brief_input: fullBrief, status: "meeting", current_step: "leader"
+      }).select().single();
+      if (error) return toast("Lỗi tạo chiến dịch: " + error.message, "error");
+
+      campaigns.unshift(camp);
+      activeCampaign = camp;
+      renderCampaignDropdown();
+      $("activeCampaignTitle").textContent = camp.title;
+
+      const { data: logRow } = await sb.from("meeting_logs").insert({
+        campaign_id: camp.id, sender_type: "boss", step_name: "Giao việc ban đầu", message_content: fullBrief
+      }).select().single();
+      meetingLogs = logRow ? [logRow] : [];
+      switchView("log");
+      refreshViews();
+      ["newTitle", "newGoal", "newDocs", "newLinks"].forEach(id => $(id).value = "");
+      updateDocsMeta();
+      switchBriefTab("goal");
+
+      if ($("autoChainChk").checked) await toggleAutoRun();
+      else await executeAgentStep("leader");
+    }
+
+    function roleExtras(agentCode, ag) {
+      if (agentCode === "leader") return `VAI TRÒ ĐIỀU PHỐI CUỘC HỌP:
+- Phân tích mục tiêu & tài liệu, chốt hướng đi chung.
+- BẮT BUỘC kết thúc bằng mục "## BẢNG PHÂN CÔNG" dạng bảng Markdown: | Thành viên | Nhiệm vụ cụ thể | Đầu ra bàn giao | Tiêu chí đạt |
+- Giao việc cho đúng các thành viên: ${teamList()}. Mỗi nhiệm vụ phải đo lường được (số lượng, định dạng, độ dài).`;
+      if (agentCode === "qa") return `VAI TRÒ KIỂM DUYỆT:
+- Đối chiếu đầu ra của từng thành viên với cột "Tiêu chí đạt" trong BẢNG PHÂN CÔNG của Leader.
+- Kết thúc bằng bảng: | Thành viên | Đầu ra | Kết luận (ĐẠT / CẦN SỬA) | Lý do & cách sửa |
+- Sau đó là mục "## BẢN CUỐI ĐỀ XUẤT SẾP DUYỆT" gom các nội dung đạt chuẩn, sẵn sàng dùng.`;
+      return `NHIỆM VỤ ĐƯỢC LEADER GIAO:
+- Tìm dòng của bạn (${shortNameOf(ag) || agentCode}) trong "BẢNG PHÂN CÔNG" của Leader và làm đúng, đủ phần đó.
+- Mở đầu bằng 1 dòng "🎯 Nhiệm vụ nhận: ...". Kết thúc bằng mục "## ĐẦU RA BÀN GIAO".`;
+    }
+
+    async function executeAgentStep(agentCode, bossDirective = "") {
+      const ag = agents.find(a => a.code === agentCode);
+      if (!ag || !activeCampaign) return false;
+      const camp = activeCampaign;
+
+      workingAgentCode = agentCode;
+      meetingNote = "";
+      justDoneCode = null;
+      clearTimeout(justDoneTimer);
+      renderAgentsOnMap(); updateControlButtons(); renderChatLog();
+
+      let ok = false;
+      try {
+        const relevantRules = learnedRules.filter(r => !r.agent_code || r.agent_code === agentCode).map(r => `- ${r.rule_content}`).join("\n");
+        const systemInstruction = [
+          `VAI TRÒ: ${ag.name} (${ag.role_title})`,
+          `NHIỆM VỤ:\n${ag.system_prompt}`,
+          roleExtras(agentCode, ag),
+          brandBlock(),
           ag.output_template ? `KHUNG ĐẦU RA BẮT BUỘC:\n${ag.output_template}` : "",
           ag.few_shot_examples ? `BÀI MẪU CHUẨN ĐỂ HỌC GIỌNG VĂN & CẤU TRÚC:\n${ag.few_shot_examples}` : "",
           relevantRules ? `SỔ TAY QUY TẮC SẾP ĐÃ DẶN (BẮT BUỘC TUÂN THỦ):\n${relevantRules}` : "",
-          `QUY TẮC CHỐNG BỊA THÔNG SỐ B2B: Chỉ sử dụng số liệu kỹ thuật có trong Brand Brain hoặc tài liệu buổi họp. Nếu thiếu thông số cụ thể, bắt buộc ghi rõ [CẦN BỔ SUNG THÔNG SỐ], tuyệt đối không tự suy diễn.`
+          `QUY TẮC CHỐNG BỊA THÔNG SỐ B2B: Chỉ sử dụng số liệu kỹ thuật có trong Brand Brain, tài liệu buổi họp hoặc các link tham khảo. Nếu thiếu thông số cụ thể, bắt buộc ghi rõ [CẦN BỔ SUNG THÔNG SỐ], tuyệt đối không tự suy diễn.`
         ].filter(Boolean).join("\n\n");
 
         const historyText = meetingLogs.map(m => {
@@ -511,46 +1115,38 @@
           (bossDirective ? `\n\n⚠️ CHỈ ĐẠO KHẨN TỪ SẾP (PHẢI SỬA LẠI ĐÚNG Ý NÀY): ${bossDirective}` : "") +
           `\n\nHãy thực hiện đúng phần việc của bạn (${ag.name}) và trình bày trực tiếp vào phòng họp.`;
 
-        const res = await fetch("/api/gemini", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: ag.model_name || "gemini-2.5-flash",
-            systemInstruction,
-            userPrompt,
-            temperature: AGENT_META[agentCode]?.temp ?? 0.4
-          })
+        const urls = (agentCode === "leader" || agentCode === "researcher") ? extractUrls((camp.brief_input || "") + "\n" + bossDirective) : [];
+        const text = await callGemini({
+          model: ag.model_name || DEFAULT_MODEL,
+          systemInstruction, userPrompt,
+          temperature: AGENT_META[agentCode]?.temp ?? 0.4,
+          urls
         });
 
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Lỗi gọi AI");
-
         const { data: savedLog } = await sb.from("meeting_logs").insert({
-          campaign_id: activeCampaign.id,
-          sender_type: "agent",
-          agent_code: agentCode,
+          campaign_id: camp.id, sender_type: "agent", agent_code: agentCode,
           step_name: bossDirective ? "Chỉnh sửa theo chỉ đạo Sếp" : ag.role_title,
-          message_content: data.text
+          message_content: text
         }).select().single();
-
-        if (savedLog) meetingLogs.push(savedLog);
+        if (savedLog && activeCampaign?.id === camp.id) meetingLogs.push(savedLog);
 
         const idx = STEP_ORDER.indexOf(agentCode);
         const nextStep = idx < STEP_ORDER.length - 1 ? STEP_ORDER[idx + 1] : "done";
         const newStatus = nextStep === "done" ? "completed" : "meeting";
-
-        await sb.from("campaigns").update({ current_step: nextStep, status: newStatus }).eq("id", activeCampaign.id);
-        activeCampaign.current_step = nextStep;
-        activeCampaign.status = newStatus;
-
-        renderChatLog();
+        await sb.from("campaigns").update({ current_step: nextStep, status: newStatus }).eq("id", camp.id);
+        camp.current_step = nextStep;
+        camp.status = newStatus;
+        ok = true;
       } catch (err) {
-        alert("Lỗi khi chạy " + ag.name + ": " + err.message);
+        toast("Lỗi khi chạy " + ag.name + ": " + err.message, "error");
       } finally {
         workingAgentCode = null;
-        renderAgentsOnMap({ [agentCode]: "Đã báo cáo xong! Chờ Sếp duyệt." });
-        updateControlButtons();
+        if (ok) { justDoneCode = agentCode; justDoneTimer = setTimeout(() => { justDoneCode = null; renderAgentsOnMap(); }, 4500); }
+        renderAgentsOnMap(); updateControlButtons(); refreshViews();
       }
+      // Họp xong (QA hoàn tất) → tự lập & lưu biên bản
+      if (ok && camp.current_step === "done") await generateMinutes(camp, { auto: true });
+      return ok;
     }
 
     function runNextStep() {
@@ -558,123 +1154,378 @@
       executeAgentStep(activeCampaign.current_step);
     }
 
+    async function toggleAutoRun() {
+      if (autoRunning) { stopAfterStep = true; toast("Sẽ dừng sau khi bước hiện tại xong"); updateControlButtons(); return; }
+      if (!activeCampaign || activeCampaign.current_step === "done") return;
+      autoRunning = true; stopAfterStep = false; updateControlButtons();
+      const camp = activeCampaign;
+      try {
+        while (activeCampaign === camp && camp.current_step !== "done" && !stopAfterStep) {
+          const ok = await executeAgentStep(camp.current_step);
+          if (!ok) break;
+          if (camp.current_step !== "done" && !stopAfterStep) await sleep(1500);
+        }
+      } finally {
+        autoRunning = false; stopAfterStep = false; updateControlButtons();
+      }
+    }
+
     async function interveneAndRedo() {
-      const fb = document.getElementById("bossFeedback").value.trim();
-      if (!fb) return alert("Hãy gõ chỉ đạo chỉnh sửa của bạn vào ô nhập trước khi bấm Phanh!");
+      const fbEl = $("bossFeedback");
+      const fb = fbEl.value.trim();
+      if (!fb) { fbEl.focus(); return toast("Hãy gõ chỉ đạo chỉnh sửa của bạn vào ô nhập trước khi bấm Phanh!", "error"); }
       const lastAgentMsg = [...meetingLogs].reverse().find(m => m.sender_type === "agent");
       if (!lastAgentMsg) return;
-
       const { data: logRow } = await sb.from("meeting_logs").insert({
         campaign_id: activeCampaign.id, sender_type: "boss", step_name: "✋ Sếp phanh & chỉ đạo lại", message_content: fb
       }).select().single();
-
       if (logRow) meetingLogs.push(logRow);
       renderChatLog();
-      document.getElementById("bossFeedback").value = "";
+      fbEl.value = ""; autoGrow(fbEl);
       await executeAgentStep(lastAgentMsg.agent_code, fb);
     }
 
     async function saveAsRule() {
-      const fb = document.getElementById("bossFeedback").value.trim();
-      if (!fb) return alert("Hãy gõ quy tắc muốn lưu vào ô chỉ đạo bên trên trước!");
+      const fbEl = $("bossFeedback");
+      const fb = fbEl.value.trim();
+      if (!fb) { fbEl.focus(); return toast("Hãy gõ quy tắc muốn lưu vào ô chỉ đạo bên trên trước!", "error"); }
       const { data, error } = await sb.from("learned_rules").insert({ agent_code: null, rule_content: fb, is_active: true }).select().single();
-      if (error) return alert("Lỗi lưu quy tắc: " + error.message);
+      if (error) return toast("Lỗi lưu quy tắc: " + error.message, "error");
       learnedRules.unshift(data);
-      alert("Đã lưu vào Sổ tay quy tắc chung cho cả team!");
+      toast("Đã lưu vào Sổ tay quy tắc chung cho cả team!", "success");
     }
 
-    // 6. ĐÀO TẠO NHÂN SỰ & BRAND BRAIN
+    /* ================= BIÊN BẢN ================= */
+    const MINUTES_TEMPLATE = `# BIÊN BẢN CUỘC HỌP
+## 1. Mục tiêu cuộc họp
+## 2. Ý kiến chính của từng thành viên (mỗi người 2–4 gạch đầu dòng)
+## 3. Quyết định đã chốt
+## 4. Bảng phân công & đầu ra
+| Người phụ trách | Nhiệm vụ | Đầu ra | Trạng thái (Đã nộp / QA: ĐẠT / CẦN SỬA) |
+## 5. Vấn đề còn mở & thông số [CẦN BỔ SUNG]
+## 6. Việc cần Sếp duyệt / quyết định
+## 7. Bước tiếp theo`;
+
+    async function saveMinutesRow(row) {
+      const { data, error } = await sb.from("meeting_minutes").insert(row).select().single();
+      if (error) throw error;
+      minutesList.unshift(data);
+      return data;
+    }
+
+    async function generateMinutes(camp, { auto = false } = {}) {
+      if (!camp) return;
+      if (!minutesReady) return toast("Chưa có bảng meeting_minutes — chạy file supabase-setup.sql trước.", "error");
+      if (workingAgentCode) return;
+      const leader = agents.find(a => a.code === "leader");
+      let logs = meetingLogs;
+      if (activeCampaign?.id !== camp.id) {
+        const { data } = await sb.from("meeting_logs").select("*").eq("campaign_id", camp.id).order("created_at", { ascending: true });
+        logs = data || [];
+      }
+      if (!logs.some(m => m.sender_type === "agent")) return toast("Chưa có nội dung họp để lập biên bản", "error");
+
+      workingAgentCode = "leader";
+      meetingNote = "📑 Thư ký đang lập biên bản…";
+      renderAgentsOnMap(); updateControlButtons(); renderChatLog();
+      try {
+        const members = agents.map(a => `${a.name} (${a.role_title || a.code})`).join("; ");
+        const historyText = logs.map(m => `[${m.sender_type === "boss" ? "SẾP" : (m.agent_code || "AGENT").toUpperCase()} - ${m.step_name || ""}]:\n${m.message_content}`).join("\n\n---\n\n");
+        const model = leader?.model_name || DEFAULT_MODEL;
+        const text = await callGemini({
+          model, temperature: 0.2,
+          systemInstruction: [
+            "VAI TRÒ: Thư ký cuộc họp phòng Marketing. Viết biên bản ngắn gọn, chính xác, tiếng Việt, định dạng Markdown.",
+            "CHỈ ghi những gì có trong diễn biến cuộc họp. Không bịa số liệu, không thêm ý mới. Thiếu thông tin thì ghi [CẦN BỔ SUNG].",
+            brandBlock(),
+            `KHUNG BIÊN BẢN BẮT BUỘC:\n${MINUTES_TEMPLATE}`
+          ].filter(Boolean).join("\n\n"),
+          userPrompt: `Tên cuộc họp: ${camp.title}\nThành phần: Sếp (chủ trì); ${members}\n\nDIỄN BIẾN CUỘC HỌP:\n\n${historyText}`
+        });
+        const header = `> 🗓️ Lập lúc **${fmtVN(new Date())}** · Cuộc họp: **${camp.title}** · Thành phần: Sếp, ${agents.map(a => shortNameOf(a) || a.code).join(", ")} · Model: \`${model}\`\n\n`;
+        await saveMinutesRow({ campaign_id: String(camp.id), kind: "campaign", title: `Biên bản — ${camp.title}`, content_md: header + text, model_name: model });
+        toast(auto ? "✅ Họp xong — biên bản đã được lập & lưu vào 📚 Kho biên bản" : "Đã lưu biên bản", "success");
+        if (activeCampaign?.id === camp.id) switchView("minutes");
+      } catch (err) {
+        toast("Lỗi lập biên bản: " + (err.message || err), "error");
+      } finally {
+        workingAgentCode = null; meetingNote = "";
+        renderAgentsOnMap(); updateControlButtons(); refreshViews();
+      }
+    }
+
+    function findMinute(id) { return minutesList.find(m => String(m.id) === String(id)); }
+    function downloadMinutes(id) { const m = findMinute(id); if (m) downloadText(m.title, m.content_md); }
+    function printMinutes(id) {
+      const m = findMinute(id); if (!m) return;
+      const w = window.open("", "_blank");
+      if (!w) return toast("Trình duyệt chặn cửa sổ in — hãy cho phép pop-up", "error");
+      w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>${esc(m.title)}</title>
+        <style>body{font-family:Inter,Arial,sans-serif;max-width:820px;margin:32px auto;color:#111;line-height:1.6;font-size:14px}
+        table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #999;padding:6px 8px;text-align:left;vertical-align:top}
+        th{background:#f1f1f1}h1{font-size:22px}h2{font-size:17px;margin-top:22px}blockquote{color:#555;border-left:3px solid #ccc;margin:0;padding-left:12px}</style>
+        </head><body>${md(m.content_md)}</body></html>`);
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+    }
+
+    /* ---------- Kho biên bản ---------- */
+    function openMinutesLibrary() {
+      if (!minutesReady) return toast("Chưa có bảng meeting_minutes — chạy file supabase-setup.sql trước.", "error");
+      $("minutesModal").classList.remove("hidden");
+      if (!mmSelectedId && minutesList[0]) mmSelectedId = minutesList[0].id;
+      renderMinutesLibrary();
+    }
+    function setMinutesFilter(k) {
+      mmFilter = k;
+      document.querySelectorAll("#minutesModal .seg .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.k === k));
+      renderMinutesLibrary();
+    }
+    function renderMinutesLibrary() {
+      const q = $("mmSearch").value.trim().toLowerCase();
+      const list = minutesList.filter(m => (mmFilter === "all" || m.kind === mmFilter) && (!q || (m.title + " " + m.content_md).toLowerCase().includes(q)));
+      $("mmList").innerHTML = list.length ? list.map(m => `
+        <button class="mm-item ${String(m.id) === String(mmSelectedId) ? "active" : ""}" onclick="mmSelectedId='${esc(m.id)}';renderMinutesLibrary()">
+          <b>${esc(m.title)}</b><small>${m.kind === "standup" ? "☀️ Giao ban" : "📁 Chiến dịch"} · ${fmtVN(m.created_at)}</small></button>`).join("")
+        : `<div style="color:var(--text-muted);font-size:13px;padding:10px">Chưa có biên bản nào.</div>`;
+      const m = findMinute(mmSelectedId);
+      $("mmView").innerHTML = m ? `
+        <div class="toolbar" style="margin-bottom:12px"><span style="font-weight:700;color:#fff">${esc(m.title)}</span>
+          <span style="display:flex;gap:6px;flex-wrap:wrap">
+            ${m.campaign_id ? `<button class="btn-outline" onclick="openMinuteMeeting('${esc(m.campaign_id)}')">↗ Mở cuộc họp</button>` : ""}
+            <button class="btn-outline" onclick="copyText(findMinute('${esc(m.id)}')?.content_md)">📋 Sao chép</button>
+            <button class="btn-outline" onclick="downloadMinutes('${esc(m.id)}')">📥 .md</button>
+            <button class="btn-outline" onclick="printMinutes('${esc(m.id)}')">🖨️ In / PDF</button>
+            <button class="btn-danger" onclick="deleteMinute('${esc(m.id)}')">Xóa</button></span></div>
+        <div class="msg minutes"><div class="msg-body">${md(m.content_md)}</div></div>`
+        : `<div class="empty-state">Chọn một biên bản ở danh sách bên trái.</div>`;
+    }
+    async function openMinuteMeeting(campaignId) {
+      closeModal("minutesModal");
+      await selectCampaign(campaignId);
+      switchView("minutes");
+    }
+    async function deleteMinute(id) {
+      if (!confirm("Xóa vĩnh viễn biên bản này? Không thể khôi phục.")) return;
+      const { error } = await sb.from("meeting_minutes").delete().eq("id", id);
+      if (error) return toast("Lỗi xóa: " + error.message, "error");
+      minutesList = minutesList.filter(m => String(m.id) !== String(id));
+      mmSelectedId = minutesList[0]?.id || null;
+      renderMinutesLibrary(); renderMinutesView();
+    }
+
+    /* ================= GIAO BAN SÁNG 9:00 ================= */
+    const STANDUP_TEMPLATE = `# BIÊN BẢN GIAO BAN SÁNG
+## 1. Hôm qua đã làm được gì (theo từng thành viên)
+## 2. Việc dở dang & vướng mắc
+## 3. Mục tiêu hôm nay
+| Thành viên | Mục tiêu hôm nay | Đầu ra cụ thể | Ưu tiên (Cao/TB/Thấp) |
+## 4. Việc cần Sếp quyết định
+## 5. Đề xuất chủ đề cuộc họp chiến dịch tiếp theo (nếu có)`;
+
+    async function runStandup({ auto = false } = {}) {
+      if (standupRunning || workingAgentCode || autoRunning) return;
+      const title = standupTitle();
+      const { data: exist } = await sb.from("campaigns").select("*").eq("title", title).limit(1);
+      if (exist && exist.length) {
+        if (auto) return;
+        if (!campaigns.some(c => c.id === exist[0].id)) campaigns.unshift(exist[0]);
+        await selectCampaign(exist[0].id);
+        switchView(minutesOf(exist[0]).length ? "minutes" : "log");
+        return toast("Hôm nay đã giao ban — đang mở lại biên bản", "info");
+      }
+      const leader = agents.find(a => a.code === "leader");
+      if (!leader) return toast("Chưa có agent Leader", "error");
+
+      standupRunning = true;
+      workingAgentCode = "leader";
+      meetingNote = "☀️ Giao ban sáng…";
+      renderAgentsOnMap(); updateControlButtons();
+      try {
+        const since = vnDayStartUTC(-1).getTime();
+        const recentMinutes = minutesList.filter(m => new Date(m.created_at).getTime() >= since).slice(0, 8);
+        const unfinished = campaigns.filter(c => !isStandup(c) && c.current_step !== "done").slice(0, 10);
+        const recentCamps = campaigns.filter(c => !isStandup(c) && new Date(c.created_at).getTime() >= since).slice(0, 10);
+        const ctx = [
+          `NGÀY GIAO BAN: ${vnDateStr()} (giờ Việt Nam)`,
+          `THÀNH VIÊN: ${agents.map(a => `${a.name} (${a.role_title || a.code})`).join("; ")}`,
+          recentMinutes.length ? `BIÊN BẢN TỪ HÔM QUA ĐẾN NAY:\n\n${recentMinutes.map(m => `### ${m.title}\n${String(m.content_md).slice(0, 6000)}`).join("\n\n---\n\n")}` : "BIÊN BẢN TỪ HÔM QUA: (không có cuộc họp nào được ghi nhận)",
+          recentCamps.length ? `CHIẾN DỊCH MỚI TẠO:\n${recentCamps.map(c => `- ${c.title} (bước hiện tại: ${c.current_step})`).join("\n")}` : "",
+          unfinished.length ? `CHIẾN DỊCH CÒN DỞ DANG:\n${unfinished.map(c => `- ${c.title} (đang chờ: ${c.current_step})`).join("\n")}` : "CHIẾN DỊCH DỞ DANG: không có",
+          learnedRules.length ? `QUY TẮC SẾP ĐÃ DẶN:\n${learnedRules.map(r => "- " + r.rule_content).join("\n")}` : ""
+        ].filter(Boolean).join("\n\n");
+
+        const text = await callGemini({
+          model: leader.model_name || DEFAULT_MODEL, temperature: 0.3,
+          systemInstruction: [
+            `VAI TRÒ: ${leader.name} — chủ trì buổi GIAO BAN SÁNG 15 phút của phòng Marketing.`,
+            "Tổng kết đúng những gì dữ liệu cho thấy đã làm hôm qua, nêu việc dở dang, rồi đặt mục tiêu HÔM NAY cụ thể, đo lường được cho từng thành viên.",
+            "Không bịa kết quả không có trong dữ liệu. Nếu hôm qua không có hoạt động, nói rõ và đề xuất mục tiêu hợp lý dựa trên Brand Brain & việc dở dang.",
+            brandBlock(),
+            `KHUNG BIÊN BẢN BẮT BUỘC:\n${STANDUP_TEMPLATE}`
+          ].filter(Boolean).join("\n\n"),
+          userPrompt: ctx
+        });
+
+        const { data: camp, error } = await sb.from("campaigns").insert({ title, brief_input: "Giao ban sáng tự động 9:00", status: "completed", current_step: "done" }).select().single();
+        if (error) throw error;
+        await sb.from("meeting_logs").insert({ campaign_id: camp.id, sender_type: "boss", step_name: "Triệu tập giao ban 9:00", message_content: `☀️ Giao ban sáng ${vnDateStr()} — tổng kết hôm qua & đặt mục tiêu hôm nay.` });
+        await sb.from("meeting_logs").insert({ campaign_id: camp.id, sender_type: "agent", agent_code: "leader", step_name: "Chủ trì giao ban", message_content: text });
+        if (minutesReady) {
+          const header = `> 🗓️ ${fmtVN(new Date())} · Chủ trì: ${leader.name} · Model: \`${leader.model_name || DEFAULT_MODEL}\`${auto ? " · Tự động" : ""}\n\n`;
+          await saveMinutesRow({ campaign_id: String(camp.id), kind: "standup", title, content_md: header + text, model_name: leader.model_name || DEFAULT_MODEL });
+        }
+        campaigns.unshift(camp);
+        workingAgentCode = null; meetingNote = "";
+        await selectCampaign(camp.id);
+        switchView(minutesReady ? "minutes" : "log");
+        toast("☀️ Đã giao ban xong — biên bản đã lưu", "success");
+      } catch (err) {
+        toast("Lỗi giao ban: " + (err.message || err), "error");
+      } finally {
+        standupRunning = false; workingAgentCode = null; meetingNote = "";
+        renderAgentsOnMap(); updateControlButtons(); refreshViews();
+      }
+    }
+
+    function maybeAutoStandup() {
+      if (lsGet("aimo_auto_standup") === "0") return;
+      const p = vnParts();
+      if (p.h < 9) return;
+      if (campaigns.some(c => c.title === standupTitle())) return;
+      runStandup({ auto: true });
+    }
+
+    /* ================= ĐÀO TẠO ================= */
     function openAgentModal(code) {
       const ag = agents.find(a => a.code === code);
       if (!ag) return;
-      document.getElementById("amCode").value = ag.code;
-      document.getElementById("amTitle").textContent = `🎓 Đào tạo: ${ag.name} (${ag.role_title})`;
-      document.getElementById("amModel").value = ag.model_name || "gemini-2.5-flash";
-      document.getElementById("amPrompt").value = ag.system_prompt || "";
-      document.getElementById("amTemplate").value = ag.output_template || "";
-      document.getElementById("amFewShot").value = ag.few_shot_examples || "";
-      document.getElementById("agentModal").classList.remove("hidden");
+      $("amCode").value = ag.code;
+      $("amTitle").textContent = `🎓 Đào tạo: ${ag.name} (${ag.role_title || ag.code})`;
+      $("amModel").value = ag.model_name || DEFAULT_MODEL;
+      $("amPrompt").value = ag.system_prompt || "";
+      $("amTemplate").value = ag.output_template || "";
+      $("amFewShot").value = ag.few_shot_examples || "";
+      $("agentModal").classList.remove("hidden");
     }
-
     async function saveAgentTraining() {
-      const code = document.getElementById("amCode").value;
+      const code = $("amCode").value;
       const updates = {
-        model_name: document.getElementById("amModel").value.trim() || "gemini-2.5-flash",
-        system_prompt: document.getElementById("amPrompt").value,
-        output_template: document.getElementById("amTemplate").value,
-        few_shot_examples: document.getElementById("amFewShot").value
+        model_name: $("amModel").value.trim() || DEFAULT_MODEL,
+        system_prompt: $("amPrompt").value,
+        output_template: $("amTemplate").value,
+        few_shot_examples: $("amFewShot").value
       };
       const { error } = await sb.from("agents").update(updates).eq("code", code);
-      if (error) return alert("Lỗi lưu: " + error.message);
+      if (error) return toast("Lỗi lưu: " + error.message, "error");
       const ag = agents.find(a => a.code === code);
       Object.assign(ag, updates);
       closeModal("agentModal");
-      alert("Đã cập nhật kiến thức đào tạo cho " + ag.name);
+      renderAgentsOnMap();
+      toast("Đã cập nhật kiến thức đào tạo cho " + ag.name, "success");
     }
 
-    function openBrandModal() {
-      if (brandBrain) {
-        document.getElementById("bbId").value = brandBrain.id;
-        document.getElementById("bbName").value = brandBrain.brand_name || "";
-        document.getElementById("bbProduct").value = brandBrain.product_info || "";
-        document.getElementById("bbAudience").value = brandBrain.target_audience || "";
-        document.getElementById("bbVoice").value = brandBrain.brand_voice || "";
-        document.getElementById("bbNegative").value = brandBrain.negative_constraints || "";
-        document.getElementById("bbCta").value = brandBrain.cta_contact || "";
+    /* ================= MODEL & LỊCH ================= */
+    function openSettingsModal() {
+      $("agentModels").innerHTML = agents.map(a => `
+        <div class="agent-model-row"><span>${metaFor(a.code).icon} ${esc(a.name)}</span>
+        <input data-code="${esc(a.code)}" class="model-input" value="${esc(a.model_name || DEFAULT_MODEL)}" /></div>`).join("");
+      $("autoStandupChk").checked = lsGet("aimo_auto_standup") !== "0";
+      $("settingsModal").classList.remove("hidden");
+    }
+    function fillAllModels() { document.querySelectorAll(".model-input").forEach(i => i.value = DEFAULT_MODEL); }
+    async function saveSettings() {
+      lsSet("aimo_auto_standup", $("autoStandupChk").checked ? "1" : "0");
+      const inputs = [...document.querySelectorAll(".model-input")];
+      for (const inp of inputs) {
+        const ag = agents.find(a => a.code === inp.dataset.code);
+        const val = inp.value.trim() || DEFAULT_MODEL;
+        if (ag && ag.model_name !== val) {
+          const { error } = await sb.from("agents").update({ model_name: val }).eq("code", ag.code);
+          if (error) return toast("Lỗi lưu model cho " + ag.name + ": " + error.message, "error");
+          ag.model_name = val;
+        }
       }
-      renderRulesList();
-      document.getElementById("brandModal").classList.remove("hidden");
+      closeModal("settingsModal");
+      renderAgentsOnMap();
+      toast("Đã lưu cài đặt", "success");
     }
 
+    /* ================= BRAND BRAIN ================= */
+    function openBrandModal() {
+      const bb = brandBrain || {};
+      $("bbId").value = bb.id || "";
+      $("bbName").value = bb.brand_name || "";
+      $("bbProduct").value = bb.product_info || "";
+      $("bbAudience").value = bb.target_audience || "";
+      $("bbVoice").value = bb.brand_voice || "";
+      $("bbNegative").value = bb.negative_constraints || "";
+      $("bbCta").value = bb.cta_contact || "";
+      renderRulesList();
+      $("brandModal").classList.remove("hidden");
+    }
     function renderRulesList() {
-      const box = document.getElementById("rulesList");
-      box.innerHTML = learnedRules.length
-        ? learnedRules.map(r => `
-            <div class="rule-item">
-              <span>${r.rule_content}</span>
-              <button class="btn-outline" style="padding:3px 8px;color:#dc2626;" onclick="deleteRule('${r.id}')">Xóa</button>
-            </div>`).join("")
-        : `<div style="font-size:12px;color:var(--muted);">Chưa có quy tắc nào được lưu.</div>`;
+      $("rulesList").innerHTML = learnedRules.length
+        ? learnedRules.map(r => `<div class="rule-item"><span>${esc(r.rule_content)}</span>
+            <button class="btn-outline" style="padding:3px 9px;color:#f87171;" onclick="deleteRule('${esc(r.id)}')">Xóa</button></div>`).join("")
+        : `<div style="font-size:12.5px;color:var(--text-muted);">Chưa có quy tắc nào được lưu.</div>`;
     }
-
     async function deleteRule(id) {
-      await sb.from("learned_rules").delete().eq("id", id);
-      learnedRules = learnedRules.filter(r => r.id !== id);
+      const { error } = await sb.from("learned_rules").delete().eq("id", id);
+      if (error) return toast("Lỗi xóa quy tắc: " + error.message, "error");
+      learnedRules = learnedRules.filter(r => String(r.id) !== String(id));
       renderRulesList();
     }
-
     async function saveBrandBrain() {
-      const id = document.getElementById("bbId").value;
+      const id = $("bbId").value;
       const updates = {
-        brand_name: document.getElementById("bbName").value,
-        product_info: document.getElementById("bbProduct").value,
-        target_audience: document.getElementById("bbAudience").value,
-        brand_voice: document.getElementById("bbVoice").value,
-        negative_constraints: document.getElementById("bbNegative").value,
-        cta_contact: document.getElementById("bbCta").value
+        brand_name: $("bbName").value, product_info: $("bbProduct").value, target_audience: $("bbAudience").value,
+        brand_voice: $("bbVoice").value, negative_constraints: $("bbNegative").value, cta_contact: $("bbCta").value
       };
-      const { error } = await sb.from("brand_brain").update(updates).eq("id", id);
-      if (error) return alert("Lỗi lưu Brand Brain: " + error.message);
-      Object.assign(brandBrain, updates);
+      let error;
+      if (id) {
+        ({ error } = await sb.from("brand_brain").update(updates).eq("id", id));
+        if (!error) brandBrain = Object.assign(brandBrain || { id }, updates);
+      } else {
+        const res = await sb.from("brand_brain").insert(updates).select().single();
+        error = res.error;
+        if (!error) brandBrain = res.data;
+      }
+      if (error) return toast("Lỗi lưu Brand Brain: " + error.message, "error");
       closeModal("brandModal");
-      alert("Đã lưu Brand Brain!");
+      toast("Đã lưu Brand Brain!", "success");
     }
 
-    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    function closeModal(id) { $(id).classList.add("hidden"); }
 
     function exportMarkdown() {
-      if (!activeCampaign || !meetingLogs.length) return alert("Chưa có nội dung để tải!");
+      if (!activeCampaign || !meetingLogs.length) return toast("Chưa có nội dung để tải!", "error");
       const content = `# ${activeCampaign.title}\n\n` + meetingLogs.map(m => {
         const who = m.sender_type === "boss" ? "SẾP" : (m.agent_code || "AGENT").toUpperCase();
         return `## ${who} (${m.step_name || ""})\n\n${m.message_content}`;
       }).join("\n\n---\n\n");
-      const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${activeCampaign.title.replace(/[^a-zA-Z0-9\u00C0-\u1EF9]+/g, "-")}.md`;
-      a.click();
+      downloadText(activeCampaign.title, content);
     }
 
+    /* ================= KHỞI TẠO ================= */
+    build3D();
+    ensureBossNode();
+    updateRoomBanner();
+    if (lsGet("aimo_collapsed") === "1") toggleFloorplan();
+    new ResizeObserver(() => fitPlan()).observe($("floorplanWrap"));
+    window.addEventListener("resize", fitPlan);
+    $("newDocs").addEventListener("input", updateDocsMeta);
+    $("newLinks").addEventListener("input", updateDocsMeta);
+    const fbBox = $("bossFeedback");
+    fbBox.addEventListener("input", () => autoGrow(fbBox));
+    $("loginPassword").addEventListener("keydown", e => { if (e.key === "Enter") handleLogin(); });
+    document.querySelectorAll(".modal-backdrop").forEach(bd => bd.addEventListener("mousedown", e => { if (e.target === bd) bd.classList.add("hidden"); }));
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach(m => m.classList.add("hidden"));
+      if ($("floorplanWrap").classList.contains("plan-max")) togglePlanMax();
+    });
+    switchView("log");
+    refreshViews();
     initAuth();
   </script>
 </body>
