@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Văn Phòng Marketing AI 2D</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --border: #cbd5e1;
+      --text: #0f172a; --muted: #64748b; --primary: #2563eb;
+      --success: #16a34a; --danger: #dc2626; --warn: #d97706;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+    .hidden { display: none !important; }
+
+    /* Login Screen */
+    #loginView { height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #e0f2fe, #f8fafc); }
+    .login-card { background: #fff; padding: 32px; border-radius: 16px; width: 380px; box-shadow: 0 12px 32px rgba(15,23,42,0.08); border: 1px solid var(--border); }
+    .login-card h1 { margin: 0 0 6px; font-size: 20px; }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+
+    /* Inputs & Buttons */
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin: 10px 0 4px; }
+    input, textarea, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: #fff; color: var(--text); }
+    textarea { resize: vertical; min-height: 70px; }
+    button { border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* Topbar */
+    #appView { display: flex; flex-direction: column; height: 100vh; }
+    .topbar { height: 54px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-weight: 700; font-size: 15px; color: var(--primary); margin-right: 8px; }
+    .topbar select { width: 240px; padding: 6px 10px; }
+    .spacer { flex: 1; }
+
+    /* Main Split Layout */
+    .workspace { flex: 1; display: grid; grid-template-columns: 54% 46%; overflow: hidden; }
+
+    /* Left: Gather Town 2D Office */
+    .office-pane { padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .office-map {
+      position: relative; width: 100%; height: 470px; border-radius: 16px; border: 2px solid #cbd5e1;
+      background-color: #f8fafc;
+      background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px);
+      background-size: 28px 28px; overflow: hidden; box-shadow: inset 0 0 24px rgba(15,23,42,0.04);
+    }
+    .meeting-room {
+      position: absolute; left: 4%; top: 6%; width: 56%; height: 44%;
+      background: rgba(224, 242, 254, 0.72); border: 2px solid #38bdf8; border-radius: 14px;
+    }
+    .room-label {
+      position: absolute; top: 8px; left: 12px; font-size: 11px; font-weight: 700;
+      color: #0369a1; background: #fff; padding: 2px 8px; border-radius: 99px; border: 1px solid #bae6fd;
+    }
+    .meeting-table {
+      position: absolute; left: 20%; top: 34%; width: 60%; height: 42%;
+      background: #e2e8f0; border: 2px solid #94a3b8; border-radius: 24px;
+      display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #475569;
+    }
+    .boss-seat {
+      position: absolute; left: 8%; top: 44%; background: #0f172a; color: #fff;
+      font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 99px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .desk-zone {
+      position: absolute; width: 118px; height: 64px; background: #fef3c7; border: 2px solid #f59e0b;
+      border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; color: #92400e;
+    }
+    .plant { position: absolute; font-size: 22px; user-select: none; }
+
+    /* Moving 2D Agents */
+    .agent-node {
+      position: absolute; transform: translate(-50%, -50%);
+      transition: left 0.85s cubic-bezier(.22,1,.36,1), top 0.85s cubic-bezier(.22,1,.36,1);
+      display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 10;
+    }
+    .agent-avatar {
+      width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.18); transition: 0.2s;
+    }
+    .agent-node:hover .agent-avatar { transform: scale(1.1); }
+    .agent-node.working .agent-avatar { box-shadow: 0 0 0 5px rgba(37,99,235,0.28); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .agent-tag {
+      margin-top: 3px; background: rgba(255,255,255,0.95); border: 1px solid #cbd5e1;
+      border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .agent-bubble {
+      position: absolute; bottom: 68px; background: #0f172a; color: #fff; font-size: 11px;
+      padding: 5px 9px; border-radius: 8px; white-space: nowrap; max-width: 210px;
+      overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+
+    /* New Brief Card below Map */
+    .brief-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .brief-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Right: Meeting Chat & Boss Controls */
+    .chat-pane { background: #fff; border-left: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .chat-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: #f8fafc; }
+    .step-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #dbeafe; color: #1d4ed8; }
+    .chat-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #f8fafc; }
+    .msg { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.55; }
+    .msg.boss { background: #eff6ff; border-color: #93c5fd; }
+    .msg-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    .msg-body table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+    .msg-body th, .msg-body td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    .msg-body th { background: #f1f5f9; }
+    .msg-body p { margin: 6px 0; }
+
+    .control-bar { padding: 12px 16px; border-top: 1px solid var(--border); background: #fff; display: flex; flex-direction: column; gap: 8px; }
+    .control-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+    .modal { background: #fff; width: 640px; max-width: 94vw; max-height: 88vh; overflow-y: auto; border-radius: 14px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+    .rule-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP RIÊNG TƯ -->
+  <div id="loginView">
+    <div class="login-card">
+      <h1>🏢 Văn Phòng Marketing AI</h1>
+      <p>Khu vực nội bộ — Chỉ đăng nhập bằng tài khoản quản trị của bạn.</p>
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="email@gmail.com" />
+      <label>Mật khẩu</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" />
+      <div id="loginErr" style="color:#dc2626;font-size:12px;margin-top:8px;"></div>
+      <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="handleLogin()">Đăng nhập vào Văn phòng</button>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN CHÍNH -->
+  <div id="appView" class="hidden">
+    <div class="topbar">
+      <div class="brand-title">🏢 AI Marketing Office 2D</div>
+      <select id="campaignSelect" onchange="selectCampaign(this.value)"></select>
+      <button class="btn-outline" onclick="openBrandModal()">🧠 Brand Brain & Quy tắc</button>
+      <button class="btn-outline" onclick="exportMarkdown()">📥 Tải Thành Phẩm (.md)</button>
+      <div class="spacer"></div>
+      <span style="font-size:12px;color:var(--muted)">💡 Bấm vào nhân vật để Train</span>
+      <button class="btn-outline" onclick="handleLogout()">Đăng xuất</button>
+    </div>
+
+    <div class="workspace">
+      <!-- BÊN TRÁI: BẢN ĐỒ 2D + GIAO VIỆC MỚI -->
+      <div class="office-pane">
+        <div class="office-map" id="officeMap">
+          <div class="meeting-room">
+            <div class="room-label">🚪 PHÒNG HỌP CHIẾN LƯỢC</div>
+            <div class="boss-seat">👑 Sếp (Bạn)</div>
+            <div class="meeting-table">BÀN HỌP CHÍNH</div>
+          </div>
+
+          <!-- 4 Bàn làm việc vệ tinh -->
+          <div class="desk-zone" style="left:6%; top:64%;">💻 Bàn Research</div>
+          <div class="desk-zone" style="left:32%; top:64%;">🧭 Bàn Strategist</div>
+          <div class="desk-zone" style="left:58%; top:64%;">🎬 Bàn Content</div>
+          <div class="desk-zone" style="left:72%; top:18%;">✅ Bàn QA Duyệt</div>
+
+          <div class="plant" style="left:62%; top:7%;">🪴</div>
+          <div class="plant" style="left:90%; top:82%;">🪴</div>
+          <div class="plant" style="left:2%; top:84%;">☕</div>
+
+          <!-- Nhân vật 2D sẽ được vẽ tự động tại đây -->
+          <div id="agentsLayer"></div>
+        </div>
+
+        <div class="brief-card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:6px;">📋 Mở Cuộc Họp Mới Với Marketing Leader</div>
+          <div class="brief-grid">
+            <div>
+              <label>Tên chiến dịch / Tháng</label>
+              <input id="newTitle" placeholder="VD: Kế hoạch Content B2B Tháng 1" />
+              <label>Mục tiêu / Chủ đề giao cho Leader</label>
+              <textarea id="newGoal" placeholder="VD: Đánh vào nỗi đau lỗi hỏng hóc kỹ thuật, tăng lead khách chủ xưởng..."></textarea>
+            </div>
+            <div>
+              <label>Tài liệu kỹ thuật / Ghi chú thật riêng buổi họp này (Chống AI bịa)</label>
+              <textarea id="newDocs" style="min-height:118px;" placeholder="Dán thông số kỹ thuật, 3 lỗi thực tế khách hay hỏi, câu hỏi của sale..."></textarea>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+            <button class="btn-primary" id="startMeetingBtn" onclick="startNewCampaign()">▶ Triệu tập Phòng Họp & Giao Leader</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BÊN PHẢI: PHÒNG HỌP TRỰC TIẾP & QUYỀN KIỂM SOÁT CỦA SẾP -->
+      <div class="chat-pane">
+        <div class="chat-header">
+          <div>
+            <strong id="activeCampaignTitle" style="font-size:14px;">Chưa chọn cuộc họp</strong>
+          </div>
+          <span class="step-badge" id="stepBadge">Sẵn sàng</span>
+        </div>
+
+        <div class="chat-log" id="chatLog">
+          <div style="color:var(--muted);font-size:13px;text-align:center;margin-top:40px;">
+            Nhập mục tiêu ở khung bên trái để bắt đầu cuộc họp với Marketing Leader,<br/>hoặc bấm trực tiếp vào nhân vật trên bản đồ 2D để nạp bài mẫu đào tạo.
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <textarea id="bossFeedback" style="min-height:54px;" placeholder="Gõ chỉ đạo của bạn khi thấy AI đi lệch hướng (VD: Rút gọn Hook 3 giây đầu, tập trung vào độ bền thay vì giá rẻ)..."></textarea>
+          <div class="control-actions">
+            <button class="btn-success" id="nextStepBtn" onclick="runNextStep()" disabled>▶ Duyệt & Chạy bước tiếp</button>
+            <button class="btn-danger" id="redoStepBtn" onclick="interveneAndRedo()" disabled>✋ Phanh & Làm lại theo chỉ đạo</button>
+            <button class="btn-outline" onclick="saveAsRule()">📌 Lưu chỉ đạo thành Quy tắc</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐÀO TẠO NHÂN SỰ (BẤM VÀO NHÂN VẬT 2D) -->
+  <div id="agentModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="amTitle">Đào tạo nhân sự</h3>
+      <input type="hidden" id="amCode" />
+      <label>Model AI sử dụng (VD: gemini-2.5-flash hoặc gemini-2.5-pro)</label>
+      <input id="amModel" />
+      <label>Tư duy & Nhiệm vụ cốt lõi (System Prompt)</label>
+      <textarea id="amPrompt" style="min-height:100px;"></textarea>
+      <label>Khung đầu ra bắt buộc (Output Template)</label>
+      <textarea id="amTemplate" style="min-height:80px;"></textarea>
+      <label>Bài mẫu chuẩn B2B (Few-shot Examples — Càng sát thực tế AI viết càng chuẩn)</label>
+      <textarea id="amFewShot" style="min-height:120px;" placeholder="Dán 1–2 bài đăng hoặc kịch bản video thực tế bạn ưng ý nhất vào đây..."></textarea>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-outline" onclick="closeModal('agentModal')">Đóng</button>
+        <button class="btn-primary" onclick="saveAgentTraining()">💾 Lưu đào tạo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BRAND BRAIN & SỔ TAY QUY TẮC -->
+  <div id="brandModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>🧠 Hồ Sơ Thương Hiệu (Brand Brain) & Sổ Tay Quy Tắc</h3>
+      <input type="hidden" id="bbId" />
+      <label>Tên thương hiệu</label>
+      <input id="bbName" />
+      <label>Thông tin sản phẩm / Dịch vụ cốt lõi</label>
+      <textarea id="bbProduct"></textarea>
+      <label>Chân dung khách hàng B2B & Cách xưng hô chuẩn</label>
+      <textarea id="bbAudience"></textarea>
+      <label>Giọng văn thương hiệu (Brand Voice)</label>
+      <input id="bbVoice" />
+      <label>Luật cấm (Negative Constraints)</label>
+      <textarea id="bbNegative"></textarea>
+      <label>Thông tin liên hệ & CTA chuẩn</label>
+      <input id="bbCta" />
+
+      <h4 style="margin:16px 0 8px;font-size:14px;">📌 Sổ tay kinh nghiệm đã lưu (AI tự đọc mỗi cuộc họp)</h4>
+      <div id="rulesList"></div>
+
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-outline" onclick="closeModal('brandModal')">Đóng</button>
+        <button class="btn-primary" onclick="saveBrandBrain()">💾 Lưu Brand Brain</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== CẤU HÌNH SUPABASE (CHỈ CẦN THAY DÒNG SUPABASE_KEY BÊN DƯỚI) ======
+    const SUPABASE_URL = "https://ecqwkbnrkhsfmixurqdk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_vqPZG9cI_vac4KJ67sIU2A_f_s_bv_o;
+    // =========================================================================
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const STEP_ORDER = ["leader", "researcher", "strategist", "creator", "qa"];
+    const AGENT_META = {
+      leader:     { icon: "👔", desk: { left: 46, top: 27 }, meet: { left: 46, top: 27 }, temp: 0.3 },
+      researcher: { icon: "🕵️", desk: { left: 16, top: 75 }, meet: { left: 32, top: 43 }, temp: 0.3 },
+      strategist: { icon: "🧭", desk: { left: 42, top: 75 }, meet: { left: 42, top: 43 }, temp: 0.6 },
+      creator:    { icon: "🎬", desk: { left: 68, top: 75 }, meet: { left: 52, top: 43 }, temp: 0.6 },
+      qa:         { icon: "✅", desk: { left: 82, top: 29 }, meet: { left: 54, top: 27 }, temp: 0.3 }
+    };
+
+    let agents = [];
+    let brandBrain = null;
+    let learnedRules = [];
+    let campaigns = [];
+    let activeCampaign = null;
+    let meetingLogs = [];
+    let workingAgentCode = null;
+
+    // 1. KIỂM TRA ĐĂNG NHẬP
+    async function initAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) showApp();
+      else document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginErr");
+      errEl.textContent = "Đang đăng nhập...";
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) errEl.textContent = "Sai email hoặc mật khẩu: " + error.message;
+      else showApp();
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function showApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      await loadAllData();
+    }
+
+    // 2. TẢI DỮ LIỆU TỪ SUPABASE
+    async function loadAllData() {
+      const [agRes, bbRes, rlRes, cpRes] = await Promise.all([
+        sb.from("agents").select("*"),
+        sb.from("brand_brain").select("*").limit(1),
+        sb.from("learned_rules").select("*").eq("is_active", true).order("created_at", { ascending: false }),
+        sb.from("campaigns").select("*").order("created_at", { ascending: false })
+      ]);
+
+      agents = (agRes.data || []).sort((a, b) => STEP_ORDER.indexOf(a.code) - STEP_ORDER.indexOf(b.code));
+      brandBrain = bbRes.data?.[0] || null;
+      learnedRules = rlRes.data || [];
+      campaigns = cpRes.data || [];
+
+      renderAgentsOnMap();
+      renderCampaignDropdown();
+      if (campaigns.length > 0 && !activeCampaign) {
+        await selectCampaign(campaigns[0].id);
+      }
+    }
+
+    // 3. VẼ NHÂN VẬT 2D TRÊN BẢN ĐỒ GATHER TOWN
+    function renderAgentsOnMap(bubbles = {}) {
+      const layer = document.getElementById("agentsLayer");
+      layer.innerHTML = "";
+      agents.forEach(ag => {
+        const meta = AGENT_META[ag.code] || { icon: "🤖", desk: { left: 50, top: 50 }, meet: { left: 40, top: 30 } };
+        const isWorking = workingAgentCode === ag.code;
+        const pos = isWorking ? meta.meet : meta.desk;
+        const div = document.createElement("div");
+        div.className = "agent-node" + (isWorking ? " working" : "");
+        div.style.left = pos.left + "%";
+        div.style.top = pos.top + "%";
+        div.onclick = () => openAgentModal(ag.code);
+        div.innerHTML = `
+          ${bubbles[ag.code] ? `<div class="agent-bubble">${bubbles[ag.code]}</div>` : ""}
+          <div class="agent-avatar" style="background:${ag.avatar_color || '#2563eb'}">${meta.icon}</div>
+          <div class="agent-tag">${ag.name}</div>
+        `;
+        layer.appendChild(div);
+      });
+    }
+
+    function renderCampaignDropdown() {
+      const sel = document.getElementById("campaignSelect");
+      sel.innerHTML = campaigns.length
+        ? campaigns.map(c => `<option value="${c.id}" ${activeCampaign?.id === c.id ? "selected" : ""}>📁 ${c.title}</option>`).join("")
+        : `<option value="">-- Chưa có cuộc họp nào --</option>`;
+    }
+
+    async function selectCampaign(id) {
+      if (!id) return;
+      activeCampaign = campaigns.find(c => c.id === id) || null;
+      if (!activeCampaign) return;
+      document.getElementById("activeCampaignTitle").textContent = activeCampaign.title;
+      const { data } = await sb.from("meeting_logs").select("*").eq("campaign_id", id).order("created_at", { ascending: true });
+      meetingLogs = data || [];
+      renderChatLog();
+      updateControlButtons();
+    }
+
+    function renderChatLog() {
+      const box = document.getElementById("chatLog");
+      if (!meetingLogs.length) {
+        box.innerHTML = `<div style="color:var(--muted);text-align:center;margin-top:30px;">Chưa có tin nhắn trong phiên họp này.</div>`;
+        return;
+      }
+      box.innerHTML = meetingLogs.map(m => {
+        const isBoss = m.sender_type === "boss";
+        const ag = agents.find(a => a.code === m.agent_code);
+        const title = isBoss ? "👑 Sếp (Bạn)" : (ag ? `${AGENT_META[ag.code]?.icon || "🤖"} ${ag.name}` : "Hệ thống");
+        const htmlBody = window.marked ? marked.parse(m.message_content || "") : (m.message_content || "").replace(/\n/g, "<br/>");
+        return `
+          <div class="msg ${isBoss ? "boss" : ""}">
+            <div class="msg-head">
+              <span>${title}</span>
+              <span style="font-weight:400;color:#64748b">${m.step_name || ""}</span>
+            </div>
+            <div class="msg-body">${htmlBody}</div>
+          </div>
+        `;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function updateControlButtons() {
+      const nextBtn = document.getElementById("nextStepBtn");
+      const redoBtn = document.getElementById("redoStepBtn");
+      const badge = document.getElementById("stepBadge");
+
+      if (!activeCampaign || workingAgentCode) {
+        nextBtn.disabled = true;
+        redoBtn.disabled = true;
+        if (workingAgentCode) badge.textContent = "Đang họp: " + workingAgentCode.toUpperCase();
+        return;
+      }
+
+      const step = activeCampaign.current_step;
+      if (step === "done") {
+        badge.textContent = "✅ Đã hoàn tất buổi họp";
+        nextBtn.disabled = true;
+        nextBtn.textContent = "✅ Đã xong toàn bộ quy trình";
+        redoBtn.disabled = false;
+      } else {
+        const nextAg = agents.find(a => a.code === step);
+        badge.textContent = "Chờ duyệt bước: " + (nextAg?.name || step);
+        nextBtn.disabled = false;
+        nextBtn.textContent = `▶ Duyệt & Chạy bước tiếp (${nextAg?.name || step})`;
+        redoBtn.disabled = meetingLogs.filter(m => m.sender_type === "agent").length === 0;
+      }
+    }
+
+    // 4. BẮT ĐẦU CUỘC HỌP MỚI
+    async function startNewCampaign() {
+      const title = document.getElementById("newTitle").value.trim();
+      const goal = document.getElementById("newGoal").value.trim();
+      const docs = document.getElementById("newDocs").value.trim();
+      if (!title || !goal) return alert("Vui lòng nhập Tên chiến dịch và Mục tiêu giao cho Leader!");
+
+      const fullBrief = `**MỤC TIÊU / CHỦ ĐỀ:**\n${goal}` + (docs ? `\n\n**TÀI LIỆU KỸ THUẬT / GHI CHÚ THỰC TẾ:**\n${docs}` : "");
+      const { data: camp, error } = await sb.from("campaigns").insert({
+        title, brief_input: fullBrief, status: "meeting", current_step: "leader"
+      }).select().single();
+
+      if (error) return alert("Lỗi tạo chiến dịch: " + error.message);
+
+      campaigns.unshift(camp);
+      activeCampaign = camp;
+      renderCampaignDropdown();
+      document.getElementById("activeCampaignTitle").textContent = camp.title;
+
+      const { data: logRow } = await sb.from("meeting_logs").insert({
+        campaign_id: camp.id, sender_type: "boss", step_name: "Giao việc ban đầu", message_content: fullBrief
+      }).select().single();
+
+      meetingLogs = logRow ? [logRow] : [];
+      renderChatLog();
+      document.getElementById("newTitle").value = "";
+      document.getElementById("newGoal").value = "";
+      document.getElementById("newDocs").value = "";
+
+      await executeAgentStep("leader");
+    }
+
+    // 5. CHẠY TỪNG AGENT & GỌI /api/gemini
+    async function executeAgentStep(agentCode, bossDirective = "") {
+      const ag = agents.find(a => a.code === agentCode);
+      if (!ag || !activeCampaign) return;
+
+      workingAgentCode = agentCode;
+      renderAgentsOnMap({ [agentCode]: "Đang vào phòng họp phân tích..." });
+      updateControlButtons();
+
+      try {
+        const relevantRules = learnedRules
+          .filter(r => !r.agent_code || r.agent_code === agentCode)
+          .map(r => `- ${r.rule_content}`).join("\n");
+
+        const systemInstruction = [
+          `VAI TRÒ: ${ag.name} (${ag.role_title})`,
+          `NHIỆM VỤ:\n${ag.system_prompt}`,
+          brandBrain ? `HỒ SƠ THƯƠNG HIỆU (BRAND BRAIN):
+- Thương hiệu: ${brandBrain.brand_name}
+- Sản phẩm/Kỹ thuật: ${brandBrain.product_info}
+- Khách hàng & Xưng hô: ${brandBrain.target_audience}
+- Giọng văn: ${brandBrain.brand_voice}
+- LUẬT CẤM: ${brandBrain.negative_constraints}
+- CTA/Liên hệ: ${brandBrain.cta_contact}` : "",
+          ag.output_template ? `KHUNG ĐẦU RA BẮT BUỘC:\n${ag.output_template}` : "",
+          ag.few_shot_examples ? `BÀI MẪU CHUẨN ĐỂ HỌC GIỌNG VĂN & CẤU TRÚC:\n${ag.few_shot_examples}` : "",
+          relevantRules ? `SỔ TAY QUY TẮC SẾP ĐÃ DẶN (BẮT BUỘC TUÂN THỦ):\n${relevantRules}` : "",
+          `QUY TẮC CHỐNG BỊA THÔNG SỐ B2B: Chỉ sử dụng số liệu kỹ thuật có trong Brand Brain hoặc tài liệu buổi họp. Nếu thiếu thông số cụ thể, bắt buộc ghi rõ [CẦN BỔ SUNG THÔNG SỐ], tuyệt đối không tự suy diễn.`
+        ].filter(Boolean).join("\n\n");
+
+        const historyText = meetingLogs.map(m => {
+          const who = m.sender_type === "boss" ? "SẾP" : (m.agent_code || "AGENT").toUpperCase();
+          return `[${who} - ${m.step_name || ""}]:\n${m.message_content}`;
+        }).join("\n\n---\n\n");
+
+        const userPrompt = `Dưới đây là toàn bộ diễn biến cuộc họp đến hiện tại:\n\n${historyText}` +
+          (bossDirective ? `\n\n⚠️ CHỈ ĐẠO KHẨN TỪ SẾP (PHẢI SỬA LẠI ĐÚNG Ý NÀY): ${bossDirective}` : "") +
+          `\n\nHãy thực hiện đúng phần việc của bạn (${ag.name}) và trình bày trực tiếp vào phòng họp.`;
+
+        const res = await fetch("/api/gemini", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: ag.model_name || "gemini-2.5-flash",
+            systemInstruction,
+            userPrompt,
+            temperature: AGENT_META[agentCode]?.temp ?? 0.4
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Lỗi gọi AI");
+
+        const { data: savedLog } = await sb.from("meeting_logs").insert({
+          campaign_id: activeCampaign.id,
+          sender_type: "agent",
+          agent_code: agentCode,
+          step_name: bossDirective ? "Chỉnh sửa theo chỉ đạo Sếp" : ag.role_title,
+          message_content: data.text
+        }).select().single();
+
+        if (savedLog) meetingLogs.push(savedLog);
+
+        const idx = STEP_ORDER.indexOf(agentCode);
+        const nextStep = idx < STEP_ORDER.length - 1 ? STEP_ORDER[idx + 1] : "done";
+        const newStatus = nextStep === "done" ? "completed" : "meeting";
+
+        await sb.from("campaigns").update({ current_step: nextStep, status: newStatus }).eq("id", activeCampaign.id);
+        activeCampaign.current_step = nextStep;
+        activeCampaign.status = newStatus;
+
+        renderChatLog();
+      } catch (err) {
+        alert("Lỗi khi chạy " + ag.name + ": " + err.message);
+      } finally {
+        workingAgentCode = null;
+        renderAgentsOnMap({ [agentCode]: "Đã báo cáo xong! Chờ Sếp duyệt." });
+        updateControlButtons();
+      }
+    }
+
+    function runNextStep() {
+      if (!activeCampaign || activeCampaign.current_step === "done") return;
+      executeAgentStep(activeCampaign.current_step);
+    }
+
+    async function interveneAndRedo() {
+      const fb = document.getElementById("bossFeedback").value.trim();
+      if (!fb) return alert("Hãy gõ chỉ đạo chỉnh sửa của bạn vào ô nhập trước khi bấm Phanh!");
+      const lastAgentMsg = [...meetingLogs].reverse().find(m => m.sender_type === "agent");
+      if (!lastAgentMsg) return;
+
+      const { data: logRow } = await sb.from("meeting_logs").insert({
+        campaign_id: activeCampaign.id, sender_type: "boss", step_name: "✋ Sếp phanh & chỉ đạo lại", message_content: fb
+      }).select().single();
+
+      if (logRow) meetingLogs.push(logRow);
+      renderChatLog();
+      document.getElementById("bossFeedback").value = "";
+      await executeAgentStep(lastAgentMsg.agent_code, fb);
+    }
+
+    async function saveAsRule() {
+      const fb = document.getElementById("bossFeedback").value.trim();
+      if (!fb) return alert("Hãy gõ quy tắc muốn lưu vào ô chỉ đạo bên trên trước!");
+      const { data, error } = await sb.from("learned_rules").insert({ agent_code: null, rule_content: fb, is_active: true }).select().single();
+      if (error) return alert("Lỗi lưu quy tắc: " + error.message);
+      learnedRules.unshift(data);
+      alert("Đã lưu vào Sổ tay quy tắc chung cho cả team!");
+    }
+
+    // 6. ĐÀO TẠO NHÂN SỰ & BRAND BRAIN
+    function openAgentModal(code) {
+      const ag = agents.find(a => a.code === code);
+      if (!ag) return;
+      document.getElementById("amCode").value = ag.code;
+      document.getElementById("amTitle").textContent = `🎓 Đào tạo: ${ag.name} (${ag.role_title})`;
+      document.getElementById("amModel").value = ag.model_name || "gemini-2.5-flash";
+      document.getElementById("amPrompt").value = ag.system_prompt || "";
+      document.getElementById("amTemplate").value = ag.output_template || "";
+      document.getElementById("amFewShot").value = ag.few_shot_examples || "";
+      document.getElementById("agentModal").classList.remove("hidden");
+    }
+
+    async function saveAgentTraining() {
+      const code = document.getElementById("amCode").value;
+      const updates = {
+        model_name: document.getElementById("amModel").value.trim() || "gemini-2.5-flash",
+        system_prompt: document.getElementById("amPrompt").value,
+        output_template: document.getElementById("amTemplate").value,
+        few_shot_examples: document.getElementById("amFewShot").value
+      };
+      const { error } = await sb.from("agents").update(updates).eq("code", code);
+      if (error) return alert("Lỗi lưu: " + error.message);
+      const ag = agents.find(a => a.code === code);
+      Object.assign(ag, updates);
+      closeModal("agentModal");
+      alert("Đã cập nhật kiến thức đào tạo cho " + ag.name);
+    }
+
+    function openBrandModal() {
+      if (brandBrain) {
+        document.getElementById("bbId").value = brandBrain.id;
+        document.getElementById("bbName").value = brandBrain.brand_name || "";
+        document.getElementById("bbProduct").value = brandBrain.product_info || "";
+        document.getElementById("bbAudience").value = brandBrain.target_audience || "";
+        document.getElementById("bbVoice").value = brandBrain.brand_voice || "";
+        document.getElementById("bbNegative").value = brandBrain.negative_constraints || "";
+        document.getElementById("bbCta").value = brandBrain.cta_contact || "";
+      }
+      renderRulesList();
+      document.getElementById("brandModal").classList.remove("hidden");
+    }
+
+    function renderRulesList() {
+      const box = document.getElementById("rulesList");
+      box.innerHTML = learnedRules.length
+        ? learnedRules.map(r => `
+            <div class="rule-item">
+              <span>${r.rule_content}</span>
+              <button class="btn-outline" style="padding:3px 8px;color:#dc2626;" onclick="deleteRule('${r.id}')">Xóa</button>
+            </div>`).join("")
+        : `<div style="font-size:12px;color:var(--muted);">Chưa có quy tắc nào được lưu.</div>`;
+    }
+
+    async function deleteRule(id) {
+      await sb.from("learned_rules").delete().eq("id", id);
+      learnedRules = learnedRules.filter(r => r.id !== id);
+      renderRulesList();
+    }
+
+    async function saveBrandBrain() {
+      const id = document.getElementById("bbId").value;
+      const updates = {
+        brand_name: document.getElementById("bbName").value,
+        product_info: document.getElementById("bbProduct").value,
+        target_audience: document.getElementById("bbAudience").value,
+        brand_voice: document.getElementById("bbVoice").value,
+        negative_constraints: document.getElementById("bbNegative").value,
+        cta_contact: document.getElementById("bbCta").value
+      };
+      const { error } = await sb.from("brand_brain").update(updates).eq("id", id);
+      if (error) return alert("Lỗi lưu Brand Brain: " + error.message);
+      Object.assign(brandBrain, updates);
+      closeModal("brandModal");
+      alert("Đã lưu Brand Brain!");
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function exportMarkdown() {
+      if (!activeCampaign || !meetingLogs.length) return alert("Chưa có nội dung để tải!");
+      const content = `# ${activeCampaign.title}\n\n` + meetingLogs.map(m => {
+        const who = m.sender_type === "boss" ? "SẾP" : (m.agent_code || "AGENT").toUpperCase();
+        return `## ${who} (${m.step_name || ""})\n\n${m.message_content}`;
+      }).join("\n\n---\n\n");
+      const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${activeCampaign.title.replace(/[^a-zA-Z0-9\u00C0-\u1EF9]+/g, "-")}.md`;
+      a.click();
+    }
+
+    initAuth();
+  </script>
+</body>
+</html>
