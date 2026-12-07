@@ -3,410 +3,461 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Văn Phòng Marketing AI — Executive Dark 2.5D</title>
+  <title>Văn Phòng Marketing AI — Executive Dark 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <style>
     :root {
-      --bg-app: #090d16;
-      --bg-panel: #111827;
-      --bg-elevated: #1e293b;
-      --bg-input: #0f172a;
-      --border: #1e293b;
-      --border-light: #334155;
-      --text: #f8fafc;
+      --bg-app: #080b12;
+      --bg-panel: #0f141d;
+      --bg-panel-2: #131a25;
+      --bg-elevated: #1a2230;
+      --bg-input: #0b1018;
+      --border: #1c2431;
+      --border-light: #2b3647;
+      --border-strong: #3a475b;
+      --text: #e9eef6;
+      --text-soft: #cbd5e1;
       --text-muted: #94a3b8;
+      --text-dim: #64748b;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.14);
       --success: #10b981;
       --danger: #ef4444;
       --amber: #f59e0b;
-      --wood: #78350f;
-      --wood-light: #92400e;
-      --carpet-gray: #262c3a;
-      --carpet-red: #3b1822;
+      --radius: 12px;
     }
 
     * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg-app); color: var(--text); height: 100vh; overflow: hidden; }
+    body { margin: 0; background: var(--bg-app); color: var(--text); height: 100vh; overflow: hidden; -webkit-font-smoothing: antialiased; }
     .hidden { display: none !important; }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    ::-webkit-scrollbar-thumb { background: #2b3647; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f4d63; background-clip: padding-box; }
 
-    /* Login Screen (Dark Executive) */
+    /* ========== LOGIN ========== */
     #loginView {
       height: 100vh; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle at top, #1e293b 0%, #090d16 70%);
+      background:
+        radial-gradient(900px 500px at 50% -10%, rgba(59,130,246,0.18), transparent 60%),
+        radial-gradient(700px 400px at 80% 110%, rgba(245,158,11,0.08), transparent 60%),
+        var(--bg-app);
     }
     .login-card {
-      background: var(--bg-panel); padding: 36px; border-radius: 16px; width: 400px;
-      border: 1px solid var(--border-light); box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+      background: linear-gradient(180deg, #131a26, #0f141d); padding: 36px; border-radius: 18px; width: 410px;
+      border: 1px solid var(--border-light); box-shadow: 0 30px 60px rgba(0,0,0,0.6);
     }
-    .login-card h1 { margin: 0 0 8px; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
-    .login-card p { margin: 0 0 22px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+    .login-card h1 { margin: 0 0 8px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .login-card p { margin: 0 0 22px; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
 
-    /* Inputs & Buttons */
-    label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin: 12px 0 6px; }
+    /* ========== INPUTS & BUTTONS ========== */
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin: 12px 0 6px; }
     input, textarea, select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border-light);
-      border-radius: 8px; font-size: 13px; background: var(--bg-input); color: var(--text);
-      transition: border-color 0.15s;
+      border-radius: 9px; font-size: 13.5px; background: var(--bg-input); color: var(--text);
+      transition: border-color .15s, box-shadow .15s;
     }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
-    textarea { resize: vertical; line-height: 1.55; }
+    input::placeholder, textarea::placeholder { color: #536177; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.18); }
+    textarea { resize: vertical; line-height: 1.6; }
     button {
-      border: none; border-radius: 8px; padding: 8px 14px; font-size: 12.5px;
-      font-weight: 600; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+      border: none; border-radius: 9px; padding: 8px 14px; font-size: 12.5px;
+      font-weight: 600; cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 6px;
+      white-space: nowrap;
     }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(59,130,246,0.25); }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #052e16; font-weight: 700; }
-    .btn-success:hover:not(:disabled) { filter: brightness(1.1); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-success { background: var(--success); color: #03251a; font-weight: 700; box-shadow: 0 4px 14px rgba(16,185,129,0.22); }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-danger { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
     .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
     .btn-outline { background: var(--bg-elevated); border: 1px solid var(--border-light); color: #e2e8f0; }
-    .btn-outline:hover { background: #334155; }
+    .btn-outline:hover:not(:disabled) { background: #243046; border-color: var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--text-muted); padding: 5px 9px; font-size: 11.5px; border: 1px solid transparent; }
+    .btn-ghost:hover { color: #fff; background: var(--bg-elevated); border-color: var(--border-light); }
 
-    /* Topbar */
+    /* ========== TOPBAR ========== */
     #appView { display: flex; flex-direction: column; height: 100vh; }
     .topbar {
-      height: 52px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
-      padding: 0 18px; display: flex; align-items: center; gap: 10px;
+      height: 54px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+      padding: 0 16px; display: flex; align-items: center; gap: 10px; flex-shrink: 0;
     }
     .brand-title {
-      font-weight: 700; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 8px;
-      padding-right: 10px; border-right: 1px solid var(--border-light);
+      font-weight: 800; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 8px;
+      padding-right: 12px; border-right: 1px solid var(--border-light); white-space: nowrap;
     }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
-    .topbar select { width: 250px; padding: 6px 10px; background: var(--bg-input); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .topbar select { width: 270px; padding: 7px 10px; }
     .spacer { flex: 1; }
+    .hint { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
 
-    /* Main Split Layout: 44% Office & Brief | 56% Wide Reading/Meeting Pane */
-    .workspace { flex: 1; display: grid; grid-template-columns: 44% 56%; overflow: hidden; }
+    /* ========== WORKSPACE ========== */
+    .workspace { flex: 1; display: grid; grid-template-columns: minmax(500px, 42%) 1fr; overflow: hidden; min-height: 0; }
+    .workspace.focus { grid-template-columns: 1fr; }
+    .workspace.focus .left-pane { display: none; }
 
-    /* Left Column */
     .left-pane {
-      padding: 14px; display: flex; flex-direction: column; gap: 12px;
-      overflow-y: auto; border-right: 1px solid var(--border); background: #0b101b;
+      padding: 14px; display: flex; flex-direction: column; gap: 12px; min-height: 0;
+      overflow-y: auto; border-right: 1px solid var(--border); background: #0a0e16;
     }
 
-    /* 2.5D ARCHITECTURAL FLOORPLAN (Dựa theo mặt bằng ảnh mẫu) */
+    /* ========== FLOORPLAN 3D ========== */
     .floorplan-wrap {
-      background: #131926; border: 1px solid var(--border-light); border-radius: 14px;
-      padding: 10px; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      background: radial-gradient(120% 90% at 50% 0%, #1a2232 0%, #0d121b 70%);
+      border: 1px solid var(--border-light); border-radius: 16px;
+      padding: 10px 10px 8px; box-shadow: 0 14px 32px rgba(0,0,0,0.45); flex-shrink: 0;
     }
     .floorplan-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 8px; padding: 0 4px; font-size: 11.5px; color: var(--text-muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 4px; padding: 0 4px; font-size: 11.5px; color: var(--text-muted);
     }
+    .floorplan-header .title { font-weight: 700; letter-spacing: .04em; color: var(--text-soft); }
+    .online { color: #38bdf8; font-weight: 600; }
+    .plan-tools { display: flex; gap: 4px; align-items: center; }
+    .floorplan-wrap.collapsed .plan-stage { display: none; }
+
+    .plan-stage { perspective: 1700px; perspective-origin: 50% 0%; padding: 6px 4px 12px; }
     .floorplan {
-      position: relative; width: 100%; height: 350px; border-radius: 10px;
-      background: #181e2c; border: 4px solid #cbd5e1;
-      box-shadow: inset 0 0 30px rgba(0,0,0,0.65), 0 8px 0 #475569;
-      overflow: hidden;
+      position: relative; width: 100%; aspect-ratio: 1000 / 620;
+      container-type: inline-size;
+      transform: rotateX(17deg); transform-origin: 50% 100%;
+      transform-style: preserve-3d;
+      transition: transform .7s cubic-bezier(.22,1,.36,1);
     }
+    .plan-stage.flat .floorplan { transform: none; }
+    .plan-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-    /* Sàn & Tường ngăn phòng giống mặt bằng */
-    .zone-open-office {
-      position: absolute; left: 0; top: 0; width: 56%; height: 100%;
-      background-color: var(--carpet-gray);
-      background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 0);
-      background-size: 10px 10px;
-      border-right: 4px solid #cbd5e1;
-    }
-    .zone-glass-window {
-      position: absolute; left: 6%; top: 0; width: 42%; height: 6px;
-      background: #38bdf8; box-shadow: 0 2px 12px rgba(56, 189, 248, 0.5);
-    }
-    .zone-exec-suite {
-      position: absolute; right: 0; top: 0; width: 44%; height: 38%;
-      background: linear-gradient(135deg, #451a27, #2e1019);
-      border-bottom: 4px solid #cbd5e1;
-    }
-    .zone-reception {
-      position: absolute; left: 56%; top: 38%; width: 17%; height: 62%;
-      background: #332d26; border-right: 4px solid #cbd5e1;
-    }
-    .zone-boardroom {
-      position: absolute; right: 0; bottom: 0; width: 27%; height: 62%;
-      background: linear-gradient(180deg, #3f1722, #2b0f17);
-    }
+    #agentsLayer { position: absolute; inset: 0; transform-style: preserve-3d; }
 
-    /* Nhãn tên phòng tinh tế */
-    .arch-label {
-      position: absolute; font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
-      text-transform: uppercase; color: rgba(255,255,255,0.45); pointer-events: none;
-    }
-
-    /* Nội thất gỗ 2.5D (Bàn làm việc, Tủ hồ sơ, Bàn họp bầu dục) */
-    .wood-cabinet {
-      position: absolute; background: linear-gradient(180deg, #92400e, #5c2709);
-      border: 1px solid #b45309; box-shadow: 0 4px 8px rgba(0,0,0,0.5); border-radius: 2px;
-    }
-    .cubicle {
-      position: absolute; width: 88px; height: 52px;
-      background: linear-gradient(180deg, #854d0e, #653809);
-      border: 1.5px solid #cbd5e1; border-radius: 4px;
-      box-shadow: 0 5px 10px rgba(0,0,0,0.45);
-    }
-    .cubicle::after {
-      content: ""; position: absolute; left: 10px; top: 6px; width: 24px; height: 4px;
-      background: #0f172a; border: 1px solid #38bdf8; border-radius: 1px;
-    }
-    .exec-desk {
-      position: absolute; right: 18px; top: 44px; width: 72px; height: 34px;
-      background: linear-gradient(90deg, #92400e, #78350f);
-      border: 1px solid #d97706; border-radius: 6px;
-      box-shadow: 0 6px 12px rgba(0,0,0,0.5);
-    }
-    .boss-badge {
-      position: absolute; right: 20px; top: 14px;
-      background: #f59e0b; color: #090d16; font-size: 10px; font-weight: 800;
-      padding: 2px 8px; border-radius: 99px; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.5);
-    }
-    .oval-table {
-      position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%);
-      width: 58px; height: 118px; border-radius: 30px;
-      background: radial-gradient(circle at 30% 30%, #92400e, #451a03);
-      border: 2px solid #b45309; box-shadow: 0 8px 18px rgba(0,0,0,0.65);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 8.5px; font-weight: 700; color: rgba(255,255,255,0.55); text-align: center;
-    }
-
-    /* Nhân vật 2.5D không bao giờ đè chữ */
+    /* Nhân vật: neo tại TÂM avatar, nhãn tên nằm ngay dưới, luôn đặt trên sàn trống */
     .agent-node {
-      position: absolute; transform: translate(-50%, -50%);
-      transition: left 0.9s cubic-bezier(.22,1,.36,1), top 0.9s cubic-bezier(.22,1,.36,1);
-      display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 20;
+      position: absolute;
+      transform: translate(-50%, -1.9cqw) rotateX(-17deg) translateZ(2px);
+      transform-origin: 50% 100%;
+      display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 5;
+      transition: left 1s cubic-bezier(.22,1,.36,1), top 1s cubic-bezier(.22,1,.36,1), transform .7s;
     }
+    .plan-stage.flat .agent-node { transform: translate(-50%, -1.9cqw); }
+    .agent-node:hover { z-index: 9; }
     .agent-avatar {
-      width: 34px; height: 34px; border-radius: 50%; border: 2px solid #f8fafc;
-      display: flex; align-items: center; justify-content: center; font-size: 16px;
-      box-shadow: 0 6px 12px rgba(0,0,0,0.6); transition: transform 0.2s;
+      position: relative;
+      width: 3.8cqw; height: 3.8cqw; border-radius: 50%;
+      border: max(1.5px, .22cqw) solid #f1f5f9;
+      display: flex; align-items: center; justify-content: center; font-size: 1.85cqw;
+      box-shadow: 0 .6cqw 1.1cqw rgba(0,0,0,0.65), inset 0 -.4cqw .6cqw rgba(0,0,0,.25);
+      transition: transform .2s, border-color .2s;
     }
-    .agent-node:hover .agent-avatar { transform: scale(1.14); border-color: #38bdf8; }
-    .agent-node.working .agent-avatar {
-      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.45), 0 0 16px #3b82f6;
-      animation: pulseGlow 1.3s infinite;
-    }
-    @keyframes pulseGlow { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .agent-node:hover .agent-avatar { transform: scale(1.12); border-color: #38bdf8; }
     .agent-tag {
-      margin-top: 3px; background: rgba(15, 23, 42, 0.92); color: #f8fafc;
-      border: 1px solid #475569; border-radius: 5px; padding: 1.5px 6px;
-      font-size: 10px; font-weight: 600; white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      margin-top: .3cqw; max-width: 6.4cqw;
+      background: rgba(8, 12, 20, 0.94); color: #f8fafc;
+      border: 1px solid #475569; border-radius: .5cqw; padding: .12cqw .55cqw;
+      font-size: max(8px, 1.08cqw); line-height: 1.3; font-weight: 650;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 .2cqw .6cqw rgba(0,0,0,0.5);
     }
-    .agent-bubble {
-      position: absolute; bottom: 54px; background: #2563eb; color: #fff;
-      font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
-      white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    .agent-node.working .agent-avatar {
+      border-color: #93c5fd;
+      animation: pulseRing 1.4s ease-out infinite;
+    }
+    .agent-node.working .agent-tag { border-color: #3b82f6; background: #1d3a73; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(59,130,246,.75), 0 .6cqw 1.1cqw rgba(0,0,0,.6); }
+      100% { box-shadow: 0 0 0 1.4cqw rgba(59,130,246,0), 0 .6cqw 1.1cqw rgba(0,0,0,.6); }
+    }
+    .agent-node.in-meeting:not(.working) .agent-avatar { filter: saturate(.75) brightness(.9); }
+    .agent-node.done .agent-avatar::after {
+      content: "✓"; position: absolute; right: -.5cqw; top: -.5cqw;
+      width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: var(--success); color: #03251a;
+      font-size: 1.05cqw; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      border: max(1px, .15cqw) solid #0b1018;
+    }
+    .agent-node.boss { cursor: pointer; }
+    .agent-node.boss .agent-avatar { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: #fde68a; }
+    .agent-node.boss .agent-tag { max-width: 7.6cqw; color: #fde68a; border-color: #b45309; background: rgba(41, 25, 5, .95); }
+    @container (max-width: 640px) {
+      .agent-node.boss .tag-extra { display: none; }
+      .room-banner { letter-spacing: 0; }
     }
 
-    /* Khung giao việc tối ưu không gian với Tabs */
+    /* Biển trạng thái phòng họp — thay nhãn tĩnh, không bao giờ đè nhân vật */
+    .room-banner {
+      position: absolute; left: 85.9%; top: 50.3%; width: 17.6cqw;
+      transform: translate(-50%, -50%) rotateX(-17deg) translateZ(2px); transform-origin: 50% 100%;
+      font-size: max(8px, 1.02cqw); font-weight: 700; letter-spacing: .06em;
+      padding: .45cqw .8cqw; border-radius: .7cqw; text-align: center;
+      background: rgba(10, 15, 25, .86); border: 1px solid rgba(203,213,225,.22); color: #cbd5e1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 4; pointer-events: none;
+      transition: all .3s;
+    }
+    .plan-stage.flat .room-banner { transform: translate(-50%, -50%); }
+    .room-banner.live { color: #dbeafe; border-color: #3b82f6; background: rgba(29, 58, 115, .92); box-shadow: 0 0 1.6cqw rgba(59,130,246,.45); letter-spacing: .01em; }
+    .room-banner.done { color: #d1fae5; border-color: #10b981; background: rgba(6, 78, 59, .9); letter-spacing: .01em; }
+
+    /* ========== BRIEF CARD ========== */
     .brief-card {
-      flex: 1; background: var(--bg-panel); border: 1px solid var(--border-light);
-      border-radius: 14px; padding: 14px; display: flex; flex-direction: column;
+      flex: 1; min-height: 340px; background: var(--bg-panel); border: 1px solid var(--border-light);
+      border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column;
     }
-    .brief-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px; margin-bottom: 8px; }
-    .tab-btn {
-      background: transparent; color: var(--text-muted); padding: 5px 10px;
-      border-radius: 6px; font-size: 12px;
-    }
-    .tab-btn.active { background: var(--bg-elevated); color: #fff; border: 1px solid var(--border-light); }
+    .brief-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .brief-head strong { font-size: 13.5px; color: #fff; }
+    .seg { display: inline-flex; background: var(--bg-input); border: 1px solid var(--border-light); border-radius: 10px; padding: 3px; gap: 2px; }
+    .tab-btn { background: transparent; color: var(--text-muted); padding: 6px 12px; border-radius: 7px; font-size: 12px; }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active { background: var(--bg-elevated); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 2px 6px rgba(0,0,0,.35); }
+    .tab-count { background: var(--primary); color: #fff; border-radius: 99px; font-size: 10px; padding: 1px 6px; }
+    .brief-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .brief-panel textarea { flex: 1; }
+    #newGoal { min-height: 120px; }
+    #newDocs { min-height: 220px; font-size: 13px; }
+    .field-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+    .brief-foot { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
-    /* Right Column: Khung Đọc & Họp Rộng Rãi (56% màn hình) */
-    .chat-pane { background: var(--bg-app); display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    /* ========== CHAT / READING PANE ========== */
+    .chat-pane { background: var(--bg-app); display: flex; flex-direction: column; height: 100%; overflow: hidden; min-width: 0; }
     .chat-header {
-      padding: 12px 20px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; background: var(--bg-panel);
+      padding: 10px 20px; border-bottom: 1px solid var(--border); background: var(--bg-panel);
+      display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
     }
+    .chat-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-title { font-size: 15px; color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .step-badge {
-      font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 99px;
-      background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35);
+      font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 99px; white-space: nowrap;
+      background: var(--primary-soft); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35);
     }
-    .chat-log {
-      flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px;
+    .tracker { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-height: 26px; }
+    .step-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600;
+      padding: 3px 10px 3px 4px; border-radius: 99px; color: var(--text-dim);
+      background: var(--bg-input); border: 1px solid var(--border-light);
     }
+    .step-pill b {
+      width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--bg-elevated); color: var(--text-muted); font-size: 10.5px;
+    }
+    .step-pill.done { color: #a7f3d0; border-color: rgba(16,185,129,.35); }
+    .step-pill.done b { background: var(--success); color: #03251a; }
+    .step-pill.current { color: #fde68a; border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.08); }
+    .step-pill.current b { background: var(--amber); color: #2a1a03; }
+    .step-pill.working { color: #dbeafe; border-color: #3b82f6; background: rgba(59,130,246,.16); }
+    .step-pill.working b { background: var(--primary); color: #fff; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: .45; } }
+    .step-sep { width: 10px; height: 1px; background: var(--border-strong); }
+
+    .chat-log { flex: 1; overflow-y: auto; padding: 22px 28px 28px; scroll-behavior: smooth; }
+    .chat-inner { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .empty-state { color: var(--text-muted); font-size: 14px; text-align: center; margin: 70px auto 0; line-height: 1.75; max-width: 560px; }
+    .empty-state .big { font-size: 34px; margin-bottom: 10px; }
+
     .msg {
-      background: var(--bg-panel); border: 1px solid var(--border-light);
-      border-radius: 12px; padding: 16px 20px; font-size: 14px; line-height: 1.68;
-      color: #e2e8f0; max-width: 880px; box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      --accent: #3b82f6;
+      background: var(--bg-panel); border: 1px solid var(--border-light); border-left: 3px solid var(--accent);
+      border-radius: 12px; padding: 16px 22px 18px; font-size: 15px; line-height: 1.75;
+      color: #e2e8f0; box-shadow: 0 6px 18px rgba(0,0,0,0.22);
     }
     .msg.boss {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(30, 41, 59, 0.9));
-      border-color: rgba(59, 130, 246, 0.45);
+      --accent: #f59e0b;
+      background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(19,26,37,0.95) 45%);
+      border-color: rgba(245,158,11,0.3); border-left-color: var(--amber);
     }
     .msg-head {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12.5px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 700; margin-bottom: 10px; padding-bottom: 9px;
       border-bottom: 1px solid var(--border-light); color: #fff;
     }
-    .msg-body h1, .msg-body h2, .msg-body h3 { color: #fff; margin: 14px 0 8px; font-size: 15.5px; }
+    .msg-meta { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--text-muted); font-size: 11.5px; }
+    .copy-btn { padding: 3px 8px; font-size: 11px; }
+    .msg-body { overflow-wrap: anywhere; }
+    .msg-body > :first-child { margin-top: 0; }
+    .msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4 { color: #fff; margin: 18px 0 8px; line-height: 1.4; }
+    .msg-body h1 { font-size: 18px; } .msg-body h2 { font-size: 16.5px; } .msg-body h3 { font-size: 15.5px; } .msg-body h4 { font-size: 14.5px; }
     .msg-body p { margin: 8px 0; }
-    .msg-body ul, .msg-body ol { padding-left: 20px; margin: 8px 0; }
+    .msg-body ul, .msg-body ol { padding-left: 22px; margin: 8px 0; }
     .msg-body li { margin-bottom: 5px; }
-    .msg-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
-    .msg-body th, .msg-body td { border: 1px solid var(--border-light); padding: 8px 10px; text-align: left; }
-    .msg-body th { background: var(--bg-elevated); color: #fff; }
-    .msg-body strong { color: #93c5fd; }
+    .msg-body table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; line-height: 1.55; }
+    .msg-body th, .msg-body td { border: 1px solid var(--border-light); padding: 9px 12px; text-align: left; vertical-align: top; min-width: 90px; }
+    .msg-body th { background: var(--bg-elevated); color: #fff; position: sticky; top: 0; }
+    .msg-body tr:nth-child(even) td { background: rgba(255,255,255,0.018); }
+    .msg-body strong { color: #bfdbfe; }
+    .msg-body code { background: #0b1018; border: 1px solid var(--border-light); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+    .msg-body pre { background: #0b1018; border: 1px solid var(--border-light); border-radius: 8px; padding: 12px; overflow-x: auto; }
+    .msg-body pre code { border: none; padding: 0; }
+    .msg-body blockquote { margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--border-strong); color: var(--text-soft); background: rgba(255,255,255,.02); }
+    .msg-body hr { border: none; border-top: 1px solid var(--border-light); margin: 16px 0; }
 
-    /* Bottom Control Bar */
+    .msg.typing { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 14px; padding: 14px 20px; }
+    .dots { display: inline-flex; gap: 4px; }
+    .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: bounce 1.1s infinite; }
+    .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce { 0%,80%,100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-5px); opacity: 1; } }
+
     .control-bar {
-      padding: 12px 20px; border-top: 1px solid var(--border);
-      background: var(--bg-panel); display: flex; flex-direction: column; gap: 10px;
+      padding: 12px 20px 14px; border-top: 1px solid var(--border);
+      background: var(--bg-panel); display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
     }
+    .control-inner { max-width: 960px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    #bossFeedback { min-height: 56px; max-height: 220px; resize: none; }
     .control-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Modals */
+    /* ========== MODALS ========== */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(2, 5, 10, 0.74); backdrop-filter: blur(5px);
       display: flex; align-items: center; justify-content: center; z-index: 50;
     }
     .modal {
       background: var(--bg-panel); border: 1px solid var(--border-light); color: var(--text);
-      width: 680px; max-width: 94vw; max-height: 88vh; overflow-y: auto;
-      border-radius: 16px; padding: 24px; box-shadow: 0 24px 48px rgba(0,0,0,0.65);
+      width: 720px; max-width: 94vw; max-height: 90vh; overflow-y: auto;
+      border-radius: 16px; padding: 24px 26px; box-shadow: 0 30px 60px rgba(0,0,0,0.65);
     }
     .modal h3 { margin: 0 0 14px; font-size: 17px; color: #fff; }
+    .modal-foot { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; position: sticky; bottom: -24px; background: var(--bg-panel); padding: 12px 0 2px; }
     .rule-item {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border-light);
-      border-radius: 8px; margin-bottom: 8px; font-size: 12.5px;
+      border-radius: 9px; margin-bottom: 8px; font-size: 13px; line-height: 1.5;
+    }
+
+    /* ========== TOAST ========== */
+    #toasts { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 80; }
+    .toast {
+      background: #162033; border: 1px solid var(--border-strong); color: #e2e8f0; font-size: 13px; font-weight: 500;
+      padding: 10px 14px; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.5); max-width: 380px;
+      animation: toastIn .25s ease-out; transition: opacity .3s, transform .3s;
+    }
+    .toast.success { border-color: rgba(16,185,129,.5); }
+    .toast.error { border-color: rgba(239,68,68,.6); color: #fecaca; }
+    .toast.out { opacity: 0; transform: translateY(6px); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1100px) {
+      body { overflow: auto; height: auto; }
+      #appView { height: auto; min-height: 100vh; }
+      .topbar { height: auto; flex-wrap: wrap; padding: 10px 12px; }
+      .topbar select { width: 100%; order: 5; }
+      .hint { display: none; }
+      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .left-pane { overflow: visible; border-right: none; }
+      .chat-pane { height: 85vh; }
     }
   </style>
 </head>
 <body>
 
   <!-- MÀN HÌNH ĐĂNG NHẬP -->
-  <div id="loginView">
+  <div id="loginView" class="hidden">
     <div class="login-card">
       <h1>🏢 Văn Phòng Marketing AI</h1>
       <p>Không gian điều hành chiến lược nội bộ — Đăng nhập bằng tài khoản quản trị của bạn.</p>
-      <label>Email quản trị</label>
-      <input type="email" id="loginEmail" placeholder="thuonglinh26@gmail.com" />
-      <label>Mật khẩu</label>
-      <input type="password" id="loginPassword" placeholder="••••••••••••" />
-      <div id="loginErr" style="color:#f87171;font-size:12px;margin-top:8px;"></div>
-      <button class="btn-primary" style="width:100%;margin-top:16px;justify-content:center;padding:10px;" onclick="handleLogin()">Đăng nhập vào Văn phòng</button>
+      <label for="loginEmail">Email quản trị</label>
+      <input type="email" id="loginEmail" placeholder="thuonglinh26@gmail.com" autocomplete="username" />
+      <label for="loginPassword">Mật khẩu</label>
+      <input type="password" id="loginPassword" placeholder="••••••••••••" autocomplete="current-password" />
+      <div id="loginErr" style="color:#f87171;font-size:12px;margin-top:8px;min-height:16px;"></div>
+      <button class="btn-primary" style="width:100%;margin-top:12px;justify-content:center;padding:11px;" onclick="handleLogin()">Đăng nhập vào Văn phòng</button>
     </div>
   </div>
 
-  <!-- GIAO DIỆN CHÍNH DARK MODE 2.5D -->
+  <!-- GIAO DIỆN CHÍNH -->
   <div id="appView" class="hidden">
     <div class="topbar">
       <div class="brand-title"><span class="brand-dot"></span> AI Marketing Office</div>
-      <select id="campaignSelect" onchange="selectCampaign(this.value)"></select>
+      <select id="campaignSelect" onchange="selectCampaign(this.value)" title="Chọn cuộc họp / chiến dịch"></select>
       <button class="btn-outline" onclick="openBrandModal()">🧠 Brand Brain & Quy tắc</button>
       <button class="btn-outline" onclick="exportMarkdown()">📥 Xuất file (.md)</button>
       <div class="spacer"></div>
-      <span style="font-size:12px;color:var(--text-muted)">💡 Bấm vào nhân sự để nạp bài mẫu</span>
+      <span class="hint">💡 Bấm vào nhân sự trên mặt bằng để đào tạo</span>
       <button class="btn-outline" onclick="handleLogout()">Đăng xuất</button>
     </div>
 
-    <div class="workspace">
-      <!-- CỘT TRÁI: MẶT BẰNG VĂN PHÒNG 2.5D + KHUNG GIAO VIỆC TỐI ƯU -->
+    <div class="workspace" id="workspace">
+      <!-- CỘT TRÁI -->
       <div class="left-pane">
-        <div class="floorplan-wrap">
+        <div class="floorplan-wrap" id="floorplanWrap">
           <div class="floorplan-header">
-            <span>📐 MẶT BẰNG VĂN PHÒNG ĐIỀU HÀNH (2.5D)</span>
-            <span style="color:#38bdf8;">● Trực tuyến: 5 Nhân sự</span>
+            <span class="title">📐 MẶT BẰNG VĂN PHÒNG ĐIỀU HÀNH</span>
+            <div class="plan-tools">
+              <span class="online">● Trực tuyến: <span id="onlineCount">0</span> nhân sự</span>
+              <button class="btn-ghost" id="tiltBtn" onclick="toggleTilt()" title="Đổi góc nhìn">🧊 3D</button>
+              <button class="btn-ghost" id="collapseBtn" onclick="toggleFloorplan()" title="Thu gọn / mở mặt bằng">▴ Thu gọn</button>
+            </div>
           </div>
-
-          <div class="floorplan" id="officeMap">
-            <!-- Khu 1: Văn phòng làm việc mở bên trái (Thảm xám) -->
-            <div class="zone-open-office">
-              <div class="zone-glass-window"></div>
-              <div class="arch-label" style="left:12px; top:12px;">KHU CHUYÊN MÔN</div>
-
-              <!-- Tủ hồ sơ gỗ đứng -->
-              <div class="wood-cabinet" style="left:46%; top:8%; width:14px; height:58px;"></div>
-              <div class="wood-cabinet" style="left:46%; bottom:8%; width:14px; height:58px;"></div>
-
-              <!-- 3 Bàn Cubicle tách biệt -->
-              <div class="cubicle" style="left:8%; top:18%;"></div>
-              <div class="cubicle" style="left:8%; top:56%;"></div>
-              <div class="cubicle" style="left:58%; top:42%;"></div>
+          <div class="plan-stage" id="planStage">
+            <div class="floorplan" id="officeMap">
+              <div id="planSvgHost"></div>
+              <div class="room-banner" id="roomBanner">PHÒNG HỌP</div>
+              <div id="agentsLayer"></div>
             </div>
-
-            <!-- Khu 2: Phòng Giám Đốc / Leader góc phải trên (Thảm đỏ) -->
-            <div class="zone-exec-suite">
-              <div class="arch-label" style="left:10px; top:10px;">PHÒNG ĐIỀU HÀNH</div>
-              <div class="boss-badge">👑 Sếp (Bạn)</div>
-              <div class="exec-desk"></div>
-            </div>
-
-            <!-- Khu 3: Sảnh tiếp khách / Điều phối ở giữa dưới -->
-            <div class="zone-reception">
-              <div class="arch-label" style="left:8px; top:10px;">SẢNH</div>
-              <div class="wood-cabinet" style="left:14px; top:48%; width:44px; height:18px;"></div>
-            </div>
-
-            <!-- Khu 4: Phòng Họp Lớn góc phải dưới (Thảm đỏ + Bàn bầu dục) -->
-            <div class="zone-boardroom">
-              <div class="arch-label" style="left:10px; top:10px;">PHÒNG HỌP</div>
-              <div class="oval-table">BÀN<br/>HỌP</div>
-            </div>
-
-            <!-- Lớp nhân vật 2.5D di chuyển -->
-            <div id="agentsLayer"></div>
           </div>
         </div>
 
-        <!-- Khung giao việc dạng Tab giúp không gian viết rộng rãi -->
         <div class="brief-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <strong style="font-size:13.5px;color:#fff;">📋 Giao Việc Mới Cho Marketing Leader</strong>
-            <div class="brief-tabs" style="margin:0;border:none;padding:0;">
+          <div class="brief-head">
+            <strong>📋 Giao Việc Mới Cho Marketing Leader</strong>
+            <div class="seg">
               <button class="tab-btn active" id="tabGoalBtn" onclick="switchBriefTab('goal')">1. Mục tiêu</button>
-              <button class="tab-btn" id="tabDocsBtn" onclick="switchBriefTab('docs')">2. Tài liệu thật</button>
+              <button class="tab-btn" id="tabDocsBtn" onclick="switchBriefTab('docs')">2. Tài liệu thật <span class="tab-count hidden" id="docsCount"></span></button>
             </div>
           </div>
 
-          <div id="briefTabGoal">
-            <label style="margin-top:4px;">Tên chiến dịch / Tháng</label>
+          <div id="briefTabGoal" class="brief-panel">
+            <label for="newTitle" style="margin-top:6px;">Tên chiến dịch / Tháng</label>
             <input id="newTitle" placeholder="VD: Kế hoạch Content B2B Máy in UV Tháng 1" />
-            <label>Mục tiêu & Yêu cầu gửi Leader</label>
-            <textarea id="newGoal" style="min-height:84px;" placeholder="VD: Tập trung nỗi đau hỏng đầu phun, khách chủ xưởng in bạt & quảng cáo..."></textarea>
+            <label for="newGoal">Mục tiêu & Yêu cầu gửi Leader</label>
+            <textarea id="newGoal" placeholder="VD: Tập trung nỗi đau hỏng đầu phun, khách chủ xưởng in bạt & quảng cáo..."></textarea>
           </div>
 
-          <div id="briefTabDocs" class="hidden">
-            <label style="margin-top:4px;">Dữ liệu kỹ thuật / Ghi chú thực tế (Chống AI bịa thông số)</label>
-            <textarea id="newDocs" style="min-height:142px;" placeholder="Dán thông số máy, 3 lỗi thực tế khách hay hỏi, câu hỏi của đội sale vào đây..."></textarea>
+          <div id="briefTabDocs" class="brief-panel hidden">
+            <label for="newDocs" style="margin-top:6px;">Dữ liệu kỹ thuật / Ghi chú thực tế (Chống AI bịa thông số)</label>
+            <textarea id="newDocs" placeholder="Dán thông số máy, 3 lỗi thực tế khách hay hỏi, câu hỏi của đội sale vào đây..."></textarea>
+            <div class="field-meta"><span>Dán thoải mái nội dung dài — kéo góc dưới để mở rộng</span><span id="docsMeta">0 ký tự</span></div>
           </div>
 
-          <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+          <div class="brief-foot">
+            <span style="font-size:11.5px;color:var(--text-dim);">Leader sẽ mở họp ngay sau khi giao việc</span>
             <button class="btn-primary" id="startMeetingBtn" onclick="startNewCampaign()">▶ Triệu tập Phòng Họp & Giao Leader</button>
           </div>
         </div>
       </div>
 
-      <!-- CỘT PHẢI: PHÒNG HỌP & KHÔNG GIAN ĐỌC KỊCH BẢN RỘNG RÃI -->
+      <!-- CỘT PHẢI: KHÔNG GIAN ĐỌC -->
       <div class="chat-pane">
         <div class="chat-header">
-          <div>
-            <strong id="activeCampaignTitle" style="font-size:14.5px;color:#fff;">Chưa chọn cuộc họp</strong>
+          <div class="chat-header-row">
+            <div class="chat-title" id="activeCampaignTitle">Chưa chọn cuộc họp</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="step-badge" id="stepBadge">Sẵn sàng</span>
+              <button class="btn-ghost" id="focusBtn" onclick="toggleFocus()" title="Ẩn cột trái để đọc rộng hơn">⤢ Mở rộng khung đọc</button>
+            </div>
           </div>
-          <span class="step-badge" id="stepBadge">Sẵn sàng</span>
+          <div class="tracker" id="stepTracker"></div>
         </div>
 
         <div class="chat-log" id="chatLog">
-          <div style="color:var(--text-muted);font-size:13.5px;text-align:center;margin-top:60px;line-height:1.7;">
+          <div class="empty-state">
+            <div class="big">🗂️</div>
             Nhập mục tiêu ở khung bên trái để triệu tập cuộc họp với Marketing Leader,<br/>
-            hoặc bấm trực tiếp vào từng nhân sự trên mặt bằng 2.5D để nạp bài mẫu đào tạo.
+            hoặc bấm trực tiếp vào từng nhân sự trên mặt bằng để nạp bài mẫu đào tạo.
           </div>
         </div>
 
         <div class="control-bar">
-          <textarea id="bossFeedback" style="min-height:54px;" placeholder="Gõ chỉ đạo của Sếp khi muốn chỉnh hướng (VD: Rút gọn Hook 3 giây đầu, đổi xưng hô thành anh/chị chủ xưởng)..."></textarea>
-          <div class="control-actions">
-            <button class="btn-success" id="nextStepBtn" onclick="runNextStep()" disabled>▶ Duyệt & Chạy bước tiếp</button>
-            <button class="btn-danger" id="redoStepBtn" onclick="interveneAndRedo()" disabled>✋ Phanh & Làm lại theo chỉ đạo</button>
-            <button class="btn-outline" onclick="saveAsRule()">📌 Lưu chỉ đạo thành Quy tắc</button>
+          <div class="control-inner">
+            <textarea id="bossFeedback" placeholder="Gõ chỉ đạo của Sếp khi muốn chỉnh hướng (VD: Rút gọn Hook 3 giây đầu, đổi xưng hô thành anh/chị chủ xưởng)..."></textarea>
+            <div class="control-actions">
+              <button class="btn-success" id="nextStepBtn" onclick="runNextStep()" disabled>▶ Duyệt & Chạy bước tiếp</button>
+              <button class="btn-danger" id="redoStepBtn" onclick="interveneAndRedo()" disabled>✋ Phanh & Làm lại theo chỉ đạo</button>
+              <button class="btn-outline" onclick="saveAsRule()">📌 Lưu chỉ đạo thành Quy tắc</button>
+            </div>
           </div>
         </div>
       </div>
@@ -418,48 +469,50 @@
     <div class="modal">
       <h3 id="amTitle">Đào tạo nhân sự</h3>
       <input type="hidden" id="amCode" />
-      <label>Model AI sử dụng (VD: gemini-2.5-flash hoặc gemini-2.5-pro)</label>
+      <label for="amModel">Model AI sử dụng (VD: gemini-2.5-flash hoặc gemini-2.5-pro)</label>
       <input id="amModel" />
-      <label>Tư duy & Nhiệm vụ cốt lõi (System Prompt)</label>
-      <textarea id="amPrompt" style="min-height:100px;"></textarea>
-      <label>Khung đầu ra bắt buộc (Output Template)</label>
-      <textarea id="amTemplate" style="min-height:80px;"></textarea>
-      <label>Bài mẫu chuẩn B2B (Few-shot Examples)</label>
-      <textarea id="amFewShot" style="min-height:130px;" placeholder="Dán 1–2 bài đăng hoặc kịch bản video thực tế bạn ưng ý nhất vào đây..."></textarea>
-      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;">
+      <label for="amPrompt">Tư duy & Nhiệm vụ cốt lõi (System Prompt)</label>
+      <textarea id="amPrompt" style="min-height:120px;"></textarea>
+      <label for="amTemplate">Khung đầu ra bắt buộc (Output Template)</label>
+      <textarea id="amTemplate" style="min-height:100px;"></textarea>
+      <label for="amFewShot">Bài mẫu chuẩn B2B (Few-shot Examples)</label>
+      <textarea id="amFewShot" style="min-height:160px;" placeholder="Dán 1–2 bài đăng hoặc kịch bản video thực tế bạn ưng ý nhất vào đây..."></textarea>
+      <div class="modal-foot">
         <button class="btn-outline" onclick="closeModal('agentModal')">Đóng</button>
         <button class="btn-primary" onclick="saveAgentTraining()">💾 Lưu đào tạo</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL BRAND BRAIN & SỔ TAY QUY TẮC -->
+  <!-- MODAL BRAND BRAIN -->
   <div id="brandModal" class="modal-backdrop hidden">
     <div class="modal">
       <h3>🧠 Hồ Sơ Thương Hiệu (Brand Brain) & Sổ Tay Quy Tắc</h3>
       <input type="hidden" id="bbId" />
-      <label>Tên thương hiệu</label>
+      <label for="bbName">Tên thương hiệu</label>
       <input id="bbName" />
-      <label>Thông tin sản phẩm / Dịch vụ cốt lõi</label>
-      <textarea id="bbProduct"></textarea>
-      <label>Chân dung khách hàng B2B & Cách xưng hô chuẩn</label>
-      <textarea id="bbAudience"></textarea>
-      <label>Giọng văn thương hiệu (Brand Voice)</label>
+      <label for="bbProduct">Thông tin sản phẩm / Dịch vụ cốt lõi</label>
+      <textarea id="bbProduct" style="min-height:90px;"></textarea>
+      <label for="bbAudience">Chân dung khách hàng B2B & Cách xưng hô chuẩn</label>
+      <textarea id="bbAudience" style="min-height:80px;"></textarea>
+      <label for="bbVoice">Giọng văn thương hiệu (Brand Voice)</label>
       <input id="bbVoice" />
-      <label>Luật cấm (Negative Constraints)</label>
-      <textarea id="bbNegative"></textarea>
-      <label>Thông tin liên hệ & CTA chuẩn</label>
+      <label for="bbNegative">Luật cấm (Negative Constraints)</label>
+      <textarea id="bbNegative" style="min-height:70px;"></textarea>
+      <label for="bbCta">Thông tin liên hệ & CTA chuẩn</label>
       <input id="bbCta" />
 
-      <h4 style="margin:18px 0 8px;font-size:14px;color:#fff;">📌 Sổ tay kinh nghiệm đã lưu (AI tự đọc mỗi cuộc họp)</h4>
+      <h4 style="margin:20px 0 8px;font-size:14px;color:#fff;">📌 Sổ tay kinh nghiệm đã lưu (AI tự đọc mỗi cuộc họp)</h4>
       <div id="rulesList"></div>
 
-      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;">
+      <div class="modal-foot">
         <button class="btn-outline" onclick="closeModal('brandModal')">Đóng</button>
         <button class="btn-primary" onclick="saveBrandBrain()">💾 Lưu Brand Brain</button>
       </div>
     </div>
   </div>
+
+  <div id="toasts"></div>
 
   <script>
     const SUPABASE_URL = "https://ecqwkbnrkhsfmixurqdk.supabase.co";
@@ -468,14 +521,25 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const STEP_ORDER = ["leader", "researcher", "strategist", "creator", "qa"];
 
-    // Tọa độ khớp 100% với mặt bằng 2.5D mới (desk = bàn làm việc, meet = quanh bàn họp bầu dục góc phải dưới)
+    /* ================================================================
+       MẶT BẰNG: hệ toạ độ 1000 × 620 (khớp viewBox SVG).
+       desk = ghế ngồi tại bàn làm việc, meet = ghế quanh bàn họp bầu dục.
+       Mỗi vị trí đã chừa khoảng sàn trống cho avatar + thẻ tên (≈64 × 60 đơn vị),
+       không chạm bàn, tủ, tường hay nhãn phòng.
+       ================================================================ */
+    const PLAN_W = 1000, PLAN_H = 620;
     const AGENT_META = {
-      leader:     { icon: "👔", desk: { left: 78, top: 24 }, meet: { left: 86, top: 52 }, temp: 0.3 },
-      researcher: { icon: "🕵️", desk: { left: 14, top: 27 }, meet: { left: 79, top: 64 }, temp: 0.3 },
-      strategist: { icon: "🧭", desk: { left: 14, top: 65 }, meet: { left: 79, top: 82 }, temp: 0.6 },
-      creator:    { icon: "🎬", desk: { left: 42, top: 51 }, meet: { left: 93, top: 64 }, temp: 0.6 },
-      qa:         { icon: "✅", desk: { left: 64, top: 72 }, meet: { left: 93, top: 82 }, temp: 0.3 }
+      leader:     { icon: "👔", desk: { x: 440, y: 152 }, meet: { x: 790, y: 375 }, temp: 0.3 },
+      researcher: { icon: "🕵️", desk: { x: 130, y: 152 }, meet: { x: 928, y: 375 }, temp: 0.3 },
+      strategist: { icon: "🧭", desk: { x: 114, y: 376 }, meet: { x: 790, y: 445 }, temp: 0.6 },
+      creator:    { icon: "🎬", desk: { x: 466, y: 376 }, meet: { x: 928, y: 445 }, temp: 0.6 },
+      qa:         { icon: "✅", desk: { x: 680, y: 345 }, meet: { x: 790, y: 515 }, temp: 0.3 }
     };
+    const SPARE_SPOTS = [
+      { desk: { x: 290, y: 440 }, meet: { x: 928, y: 515 } },
+      { desk: { x: 300, y: 150 }, meet: { x: 859, y: 300 } }
+    ];
+    const BOSS_POS = { x: 890, y: 135 };
 
     let agents = [];
     let brandBrain = null;
@@ -484,14 +548,354 @@
     let activeCampaign = null;
     let meetingLogs = [];
     let workingAgentCode = null;
+    let justDoneCode = null;
+    let justDoneTimer = null;
+    const nodeEls = {};
 
+    /* ---------- tiện ích ---------- */
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function shortNameOf(ag) { return (ag?.name || "").split("•")[0].trim(); }
+    function pct(p) { return { left: (p.x / PLAN_W * 100) + "%", top: (p.y / PLAN_H * 100) + "%" }; }
+    function metaFor(code, i) {
+      if (AGENT_META[code]) return AGENT_META[code];
+      const spare = SPARE_SPOTS[i % SPARE_SPOTS.length];
+      return { icon: "🤖", desk: spare.desk, meet: spare.meet, temp: 0.4 };
+    }
+    function toast(msg, type = "info") {
+      const wrap = document.getElementById("toasts");
+      const t = document.createElement("div");
+      t.className = "toast " + type;
+      t.textContent = msg;
+      wrap.appendChild(t);
+      setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 320); }, type === "error" ? 5200 : 3200);
+    }
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    /* ================================================================
+       DỰNG MẶT BẰNG 3D (SVG) — bố cục theo ảnh mẫu:
+       khu làm việc mở (trái) · phòng điều hành (phải trên) · sảnh · phòng họp
+       ================================================================ */
+    function buildFloorplanSVG() {
+      const woodBox = (x, y, w, h, r = 4, d = 7, top = "url(#woodTop)", side = "#3d220f") =>
+        `<g filter="url(#sh)"><rect x="${x}" y="${y + d}" width="${w}" height="${h}" rx="${r}" fill="${side}"/>` +
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${top}" stroke="#e0a060" stroke-opacity=".25"/></g>`;
+      const chair = (cx, cy, back = "s") => {
+        let bx, by, bw, bh;
+        if (back === "s") { bx = cx - 12; by = cy + 8; bw = 24; bh = 7; }
+        else if (back === "n") { bx = cx - 12; by = cy - 15; bw = 24; bh = 7; }
+        else if (back === "e") { bx = cx + 8; by = cy - 12; bw = 7; bh = 24; }
+        else { bx = cx - 15; by = cy - 12; bw = 7; bh = 24; }
+        return `<g filter="url(#shs)"><rect x="${cx - 11}" y="${cy - 10}" width="22" height="20" rx="6" fill="#161c27" stroke="#3b4556"/>` +
+          `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="#0a0d14" stroke="#4b5568" stroke-width=".8"/></g>`;
+      };
+      const monitor = (x, y, w = 34) =>
+        `<rect x="${x}" y="${y}" width="${w}" height="5" rx="1.5" fill="#0b1220" stroke="#38bdf8" stroke-opacity=".75" stroke-width=".8"/>` +
+        `<rect x="${x + w / 2 - 3}" y="${y + 5}" width="6" height="4" fill="#1f2937"/>`;
+      const keyboard = (x, y) => `<rect x="${x}" y="${y}" width="24" height="6" rx="1.5" fill="#1e2532" stroke="#475569" stroke-width=".5"/>`;
+      const plant = (cx, cy, r = 11) =>
+        `<g filter="url(#shs)"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#3f2a1d" stroke="#7a5638"/>` +
+        `<circle cx="${cx}" cy="${cy}" r="${r - 3}" fill="#166534"/><circle cx="${cx - 2.5}" cy="${cy - 2.5}" r="${r - 6}" fill="#22c55e" opacity=".85"/></g>`;
+      const partition = (x, y, w, h) =>
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="#b4c3d6" fill-opacity=".55" stroke="#e2e8f0" stroke-opacity=".6" stroke-width=".7"/>`;
+      const shelf = (x, y, w, h) => {
+        let lines = "";
+        if (h > w) { for (let yy = y + 14; yy < y + h - 4; yy += 18) lines += `<line x1="${x + 3}" y1="${yy}" x2="${x + w - 3}" y2="${yy}" stroke="#3d220f" stroke-width="1.4" opacity=".75"/>`; }
+        else { for (let xx = x + 15; xx < x + w - 4; xx += 18) lines += `<line x1="${xx}" y1="${y + 3}" x2="${xx}" y2="${y + h - 3}" stroke="#3d220f" stroke-width="1.4" opacity=".75"/>`; }
+        return woodBox(x, y, w, h, 2, 9) + lines;
+      };
+      const label = (x, y, text, center = false) => {
+        const w = text.length * 7.3 + 20;
+        const lx = center ? x - w / 2 : x;
+        return `<g><rect x="${lx}" y="${y - 13}" width="${w}" height="20" rx="10" fill="#0a0f1a" fill-opacity=".78" stroke="#cbd5e1" stroke-opacity=".2"/>` +
+          `<text x="${lx + 10}" y="${y + 1.5}" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#cbd5e1">${text}</text></g>`;
+      };
+      const cap = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d3dbe6" stroke="#8a97aa" stroke-width=".7"/>`;
+      const face = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#wallFace)"/>`;
+      const mullions = (x, y, w, h, step) => {
+        let s = "";
+        for (let xx = x + step; xx < x + w - 2; xx += step) s += `<line x1="${xx}" y1="${y}" x2="${xx}" y2="${y + h}" stroke="#0c4a6e" stroke-width="2"/>`;
+        return s;
+      };
+      const desk2x2 = (x0) => {
+        // cụm 4 bàn quay lưng vào nhau (giống ảnh mẫu)
+        return woodBox(x0, 262, 88, 40, 3, 6) + woodBox(x0 + 92, 262, 88, 40, 3, 6) +
+          woodBox(x0, 306, 88, 40, 3, 6) + woodBox(x0 + 92, 306, 88, 40, 3, 6) +
+          partition(x0 - 2, 302, 184, 4) + partition(x0 + 88, 262, 4, 84) +
+          monitor(x0 + 27, 290) + monitor(x0 + 119, 290) + monitor(x0 + 27, 312) + monitor(x0 + 119, 312) +
+          keyboard(x0 + 32, 270) + keyboard(x0 + 124, 270) + keyboard(x0 + 32, 334) + keyboard(x0 + 124, 334) +
+          chair(x0 + 44, 244, "n") + chair(x0 + 136, 244, "n") + chair(x0 + 44, 368, "s") + chair(x0 + 136, 368, "s");
+      };
+
+      return `
+<svg class="plan-svg" viewBox="0 0 ${PLAN_W} ${PLAN_H}" xmlns="http://www.w3.org/2000/svg" aria-label="Mặt bằng văn phòng">
+  <defs>
+    <pattern id="pGray" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#2a3140"/>
+      <circle cx="3" cy="4" r=".9" fill="#3a4357"/><circle cx="11" cy="10" r=".9" fill="#3a4357"/>
+      <circle cx="8" cy="2" r=".7" fill="#6b2d3b" opacity=".8"/><circle cx="14" cy="14" r=".7" fill="#6b2d3b" opacity=".8"/>
+      <circle cx="5" cy="12" r=".6" fill="#4a5470"/>
+    </pattern>
+    <pattern id="pRed" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#4a1b28"/>
+      <path d="M6 0 L12 6 L6 12 L0 6Z" fill="none" stroke="#5e2534" stroke-width=".8"/>
+      <circle cx="6" cy="6" r=".8" fill="#7a3346"/>
+    </pattern>
+    <pattern id="pLobby" width="18" height="18" patternUnits="userSpaceOnUse">
+      <rect width="18" height="18" fill="#3a3329"/>
+      <circle cx="4" cy="5" r=".9" fill="#4b4235"/><circle cx="13" cy="12" r=".9" fill="#4b4235"/><circle cx="9" cy="16" r=".6" fill="#5a2f2f"/>
+    </pattern>
+    <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ab6a33"/><stop offset=".55" stop-color="#8b4f23"/><stop offset="1" stop-color="#6f3b17"/>
+    </linearGradient>
+    <radialGradient id="tableTop" cx=".35" cy=".3" r=".85">
+      <stop offset="0" stop-color="#b8743a"/><stop offset="1" stop-color="#5c3013"/>
+    </radialGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2d3443"/><stop offset="1" stop-color="#141922"/>
+    </linearGradient>
+    <linearGradient id="sofaRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c2574b"/><stop offset="1" stop-color="#7f2f2a"/>
+    </linearGradient>
+    <linearGradient id="counterTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#c4ccd8"/>
+    </linearGradient>
+    <linearGradient id="wallFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8794a8"/><stop offset="1" stop-color="#3c4556"/>
+    </linearGradient>
+    <linearGradient id="glassFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bae6fd" stop-opacity=".85"/><stop offset="1" stop-color="#0ea5e9" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="winLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7dd3fc" stop-opacity=".2"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="warm" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fbbf24" stop-opacity=".22"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".5"/>
+    </filter>
+    <filter id="shs" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".6"/>
+    </filter>
+    <filter id="base" x="-5%" y="-5%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity=".75"/>
+    </filter>
+  </defs>
+
+  <!-- nền khối nhà -->
+  <rect x="22" y="18" width="956" height="596" rx="3" fill="#05080e" filter="url(#base)"/>
+
+  <!-- sàn -->
+  <rect x="36" y="32" width="558" height="556" fill="url(#pGray)"/>
+  <rect x="594" y="300" width="12" height="130" fill="url(#pLobby)"/>
+  <rect x="606" y="32" width="358" height="212" fill="url(#pRed)"/>
+  <rect x="606" y="256" width="136" height="332" fill="url(#pLobby)"/>
+  <rect x="742" y="518" width="12" height="70" fill="url(#pLobby)"/>
+  <rect x="754" y="256" width="210" height="332" fill="#232a36"/>
+  <rect x="766" y="282" width="188" height="296" rx="4" fill="url(#pRed)" stroke="#7a3346" stroke-opacity=".5"/>
+  <rect x="640" y="588" width="72" height="14" fill="url(#pLobby)"/>
+
+  <!-- ánh sáng cửa kính -->
+  <polygon points="110,46 420,46 480,235 60,235" fill="url(#winLight)"/>
+  <polygon points="650,46 780,46 800,150 640,150" fill="url(#winLight)"/>
+  <ellipse cx="688" cy="360" rx="70" ry="60" fill="url(#warm)"/>
+
+  <!-- KHU CHUYÊN MÔN -->
+  ${partition(54, 58, 152, 5)}${partition(54, 58, 5, 70)}
+  ${woodBox(62, 66, 140, 44)}${monitor(112, 72, 36)}${keyboard(118, 92)}
+  ${chair(130, 140, "s")}
+
+  ${shelf(262, 58, 26, 140)}
+
+  ${woodBox(356, 66, 196, 44)}${woodBox(522, 110, 30, 62)}
+  ${monitor(422, 72, 38)}${keyboard(429, 92)}
+  <rect x="528" y="130" width="16" height="10" rx="2" fill="#111827" stroke="#475569" stroke-width=".6"/>
+  ${chair(440, 140, "s")}
+  ${plant(574, 64)}
+
+  ${desk2x2(70)}
+  ${desk2x2(330)}
+  ${plant(576, 282)}
+
+  ${partition(54, 476, 4, 60)}${woodBox(60, 482, 130, 42)}${monitor(108, 512, 34)}${chair(125, 462, "n")}
+  ${shelf(250, 500, 92, 60)}
+  ${partition(534, 476, 4, 60)}${woodBox(400, 482, 130, 42)}${monitor(448, 512, 34)}${chair(465, 462, "n")}
+  ${plant(52, 570)}${plant(578, 570)}
+
+  <!-- PHÒNG ĐIỀU HÀNH -->
+  <rect x="658" y="96" width="124" height="124" rx="6" fill="#5b2232" fill-opacity=".55" stroke="#9f4a5d" stroke-opacity=".35"/>
+  ${woodBox(618, 92, 30, 128, 6, 6, "url(#leather)", "#0a0d13")}
+  <line x1="622" y1="134" x2="644" y2="134" stroke="#0a0d13" stroke-width="1"/><line x1="622" y1="176" x2="644" y2="176" stroke="#0a0d13" stroke-width="1"/>
+  ${woodBox(666, 126, 54, 60, 4, 5)}
+  <rect x="672" y="132" width="42" height="48" rx="3" fill="#93c5fd" fill-opacity=".13"/>
+  ${woodBox(738, 104, 34, 32, 7, 5, "url(#leather)", "#0a0d13")}
+  ${woodBox(738, 176, 34, 32, 7, 5, "url(#leather)", "#0a0d13")}
+  ${woodBox(790, 88, 62, 116, 14, 8)}
+  <rect x="836" y="118" width="5" height="38" rx="1.5" fill="#0b1220" stroke="#38bdf8" stroke-opacity=".75" stroke-width=".8"/>
+  <rect x="804" y="160" width="18" height="24" rx="1.5" fill="#e2e8f0" fill-opacity=".85"/>
+  ${chair(888, 146, "e")}
+  ${shelf(936, 56, 24, 180)}
+  ${plant(775, 70)}
+
+  <!-- SẢNH -->
+  ${woodBox(640, 392, 96, 30, 4, 10, "url(#counterTop)", "#6b3a17")}
+  <rect x="640" y="428" width="96" height="3" fill="#fbbf24" fill-opacity=".55"/>
+  ${woodBox(614, 468, 24, 64, 5, 5, "url(#sofaRed)", "#4a1a17")}
+  ${plant(726, 478)}
+  <rect x="650" y="566" width="52" height="16" rx="3" fill="#111827" stroke="#475569" stroke-width=".8"/>
+
+  <!-- PHÒNG HỌP -->
+  <g filter="url(#sh)">
+    <rect x="824" y="353" width="70" height="210" rx="35" fill="#3d220f"/>
+    <rect x="824" y="345" width="70" height="210" rx="35" fill="url(#tableTop)" stroke="#e0a060" stroke-opacity=".35"/>
+  </g>
+  <rect x="854" y="368" width="10" height="164" rx="5" fill="#fff" fill-opacity=".06"/>
+  ${chair(790, 375, "w")}${chair(790, 445, "w")}${chair(790, 515, "w")}
+  ${chair(928, 375, "e")}${chair(928, 445, "e")}${chair(928, 515, "e")}
+  <rect x="820" y="577" width="78" height="6" rx="1.5" fill="#0b1220" stroke="#38bdf8" stroke-opacity=".7" stroke-width=".8"/>
+  ${plant(948, 568, 10)}
+
+  <!-- TƯỜNG: mặt đứng -->
+  ${face(36, 32, 928, 14)}
+  <rect x="110" y="32" width="310" height="14" fill="url(#glassFace)"/>${mullions(110, 32, 310, 14, 62)}
+  <rect x="650" y="32" width="130" height="14" fill="url(#glassFace)"/>${mullions(650, 32, 130, 14, 43)}
+  ${face(606, 256, 74, 12)}${face(730, 256, 234, 12)}
+
+  <!-- TƯỜNG: mặt trên -->
+  ${cap(22, 18, 956, 14)}
+  <rect x="110" y="18" width="310" height="14" fill="#7dd3fc" fill-opacity=".8"/>${mullions(110, 18, 310, 14, 62)}
+  <rect x="650" y="18" width="130" height="14" fill="#7dd3fc" fill-opacity=".8"/>${mullions(650, 18, 130, 14, 43)}
+  ${cap(22, 588, 618, 14)}${cap(712, 588, 266, 14)}
+  <rect x="22" y="602" width="618" height="12" fill="#2b3342"/><rect x="712" y="602" width="266" height="12" fill="#2b3342"/>
+  ${cap(22, 18, 14, 584)}${cap(964, 18, 14, 584)}
+  ${cap(594, 32, 12, 268)}${cap(594, 430, 12, 158)}
+  ${cap(606, 244, 74, 12)}${cap(730, 244, 234, 12)}
+  ${cap(742, 256, 12, 262)}
+
+  <!-- NHÃN PHÒNG (đặt ở vùng trống) -->
+  ${label(300, 222, "KHU CHUYÊN MÔN", true)}
+  ${label(622, 66, "PHÒNG ĐIỀU HÀNH")}
+  ${label(614, 288, "SẢNH")}
+</svg>`;
+    }
+
+    /* ---------- nhân vật trên mặt bằng ---------- */
+    function ensureBossNode() {
+      const layer = document.getElementById("agentsLayer");
+      if (nodeEls.__boss) return;
+      const el = document.createElement("div");
+      el.className = "agent-node boss";
+      const p = pct(BOSS_POS);
+      el.style.left = p.left; el.style.top = p.top;
+      el.title = "Sếp (Bạn) — Bấm để mở Brand Brain";
+      el.onclick = () => openBrandModal();
+      el.innerHTML = `<div class="agent-avatar">👑</div><div class="agent-tag">Sếp<span class="tag-extra"> (Bạn)</span></div>`;
+      layer.appendChild(el);
+      nodeEls.__boss = el;
+    }
+
+    function ensureAgentNodes() {
+      const layer = document.getElementById("agentsLayer");
+      const codes = new Set(agents.map(a => a.code));
+      Object.keys(nodeEls).forEach(c => {
+        if (c !== "__boss" && !codes.has(c)) { nodeEls[c].remove(); delete nodeEls[c]; }
+      });
+      agents.forEach((ag, i) => {
+        const meta = metaFor(ag.code, i);
+        let el = nodeEls[ag.code];
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "agent-node";
+          const p = pct(meta.desk);
+          el.style.left = p.left; el.style.top = p.top;
+          el.onclick = () => openAgentModal(ag.code);
+          layer.appendChild(el);
+          nodeEls[ag.code] = el;
+        }
+        el.title = `${ag.name || ag.code}${ag.role_title ? " — " + ag.role_title : ""}\nBấm để đào tạo`;
+        const html = `<div class="agent-avatar" style="background:${esc(ag.avatar_color || '#2563eb')}">${meta.icon}</div>` +
+          `<div class="agent-tag">${esc(shortNameOf(ag) || ag.code)}</div>`;
+        if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+      });
+    }
+
+    function renderAgentsOnMap() {
+      ensureBossNode();
+      ensureAgentNodes();
+      const meeting = !!workingAgentCode;
+      agents.forEach((ag, i) => {
+        const el = nodeEls[ag.code];
+        const meta = metaFor(ag.code, i);
+        const p = pct(meeting ? meta.meet : meta.desk);
+        el.style.transitionDelay = (i * 80) + "ms";
+        el.style.left = p.left;
+        el.style.top = p.top;
+        el.classList.toggle("working", workingAgentCode === ag.code);
+        el.classList.toggle("in-meeting", meeting);
+        el.classList.toggle("done", !meeting && justDoneCode === ag.code);
+      });
+      updateRoomBanner();
+      document.getElementById("onlineCount").textContent = agents.length;
+    }
+
+    function updateRoomBanner() {
+      const b = document.getElementById("roomBanner");
+      b.className = "room-banner";
+      if (workingAgentCode) {
+        const ag = agents.find(a => a.code === workingAgentCode);
+        b.classList.add("live");
+        b.textContent = `🎤 ${shortNameOf(ag) || workingAgentCode} trình bày`;
+      } else if (justDoneCode) {
+        const ag = agents.find(a => a.code === justDoneCode);
+        b.classList.add("done");
+        b.textContent = `✓ ${shortNameOf(ag) || justDoneCode} xong · chờ duyệt`;
+      } else {
+        b.textContent = "PHÒNG HỌP";
+      }
+    }
+
+    /* ---------- tiện ích giao diện ---------- */
     function switchBriefTab(tab) {
       document.getElementById("briefTabGoal").classList.toggle("hidden", tab !== "goal");
       document.getElementById("briefTabDocs").classList.toggle("hidden", tab !== "docs");
       document.getElementById("tabGoalBtn").classList.toggle("active", tab === "goal");
       document.getElementById("tabDocsBtn").classList.toggle("active", tab === "docs");
     }
+    function updateDocsMeta() {
+      const v = document.getElementById("newDocs").value;
+      document.getElementById("docsMeta").textContent = v.length.toLocaleString("vi-VN") + " ký tự";
+      const badge = document.getElementById("docsCount");
+      badge.classList.toggle("hidden", !v.trim());
+      badge.textContent = "✓";
+    }
+    function toggleTilt() {
+      const st = document.getElementById("planStage");
+      st.classList.toggle("flat");
+      const flat = st.classList.contains("flat");
+      document.getElementById("tiltBtn").textContent = flat ? "🗺️ 2D" : "🧊 3D";
+      lsSet("aimo_flat", flat ? "1" : "0");
+    }
+    function toggleFloorplan() {
+      const w = document.getElementById("floorplanWrap");
+      w.classList.toggle("collapsed");
+      const c = w.classList.contains("collapsed");
+      document.getElementById("collapseBtn").textContent = c ? "▾ Mở mặt bằng" : "▴ Thu gọn";
+      lsSet("aimo_collapsed", c ? "1" : "0");
+    }
+    function toggleFocus() {
+      const ws = document.getElementById("workspace");
+      ws.classList.toggle("focus");
+      document.getElementById("focusBtn").textContent = ws.classList.contains("focus") ? "⤡ Hiện cột trái" : "⤢ Mở rộng khung đọc";
+    }
+    function autoGrow(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight + 2, 220) + "px";
+    }
 
+    /* ================= AUTH ================= */
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
       if (session) showApp();
@@ -519,6 +923,7 @@
       await loadAllData();
     }
 
+    /* ================= DỮ LIỆU ================= */
     async function loadAllData() {
       const [agRes, bbRes, rlRes, cpRes] = await Promise.all([
         sb.from("agents").select("*"),
@@ -534,47 +939,25 @@
 
       renderAgentsOnMap();
       renderCampaignDropdown();
+      updateControlButtons();
       if (campaigns.length > 0 && !activeCampaign) {
         await selectCampaign(campaigns[0].id);
       }
     }
 
-    function renderAgentsOnMap(bubbles = {}) {
-      const layer = document.getElementById("agentsLayer");
-      layer.innerHTML = "";
-      agents.forEach(ag => {
-        const meta = AGENT_META[ag.code] || { icon: "🤖", desk: { left: 50, top: 50 }, meet: { left: 85, top: 70 } };
-        const isWorking = workingAgentCode === ag.code;
-        const pos = isWorking ? meta.meet : meta.desk;
-        const shortName = (ag.name || "").split("•")[0].trim();
-        const div = document.createElement("div");
-        div.className = "agent-node" + (isWorking ? " working" : "");
-        div.style.left = pos.left + "%";
-        div.style.top = pos.top + "%";
-        div.title = `${ag.name} — Bấm để đào tạo`;
-        div.onclick = () => openAgentModal(ag.code);
-        div.innerHTML = `
-          ${bubbles[ag.code] ? `<div class="agent-bubble">${bubbles[ag.code]}</div>` : ""}
-          <div class="agent-avatar" style="background:${ag.avatar_color || '#2563eb'}">${meta.icon}</div>
-          <div class="agent-tag">${shortName}</div>
-        `;
-        layer.appendChild(div);
-      });
-    }
-
     function renderCampaignDropdown() {
       const sel = document.getElementById("campaignSelect");
       sel.innerHTML = campaigns.length
-        ? campaigns.map(c => `<option value="${c.id}" ${activeCampaign?.id === c.id ? "selected" : ""}>📁 ${c.title}</option>`).join("")
+        ? campaigns.map(c => `<option value="${esc(c.id)}" ${activeCampaign?.id === c.id ? "selected" : ""}>📁 ${esc(c.title)}</option>`).join("")
         : `<option value="">-- Chưa có cuộc họp nào --</option>`;
     }
 
     async function selectCampaign(id) {
       if (!id) return;
-      activeCampaign = campaigns.find(c => c.id === id) || null;
+      activeCampaign = campaigns.find(c => String(c.id) === String(id)) || null;
       if (!activeCampaign) return;
       document.getElementById("activeCampaignTitle").textContent = activeCampaign.title;
-      const { data } = await sb.from("meeting_logs").select("*").eq("campaign_id", id).order("created_at", { ascending: true });
+      const { data } = await sb.from("meeting_logs").select("*").eq("campaign_id", activeCampaign.id).order("created_at", { ascending: true });
       meetingLogs = data || [];
       renderChatLog();
       updateControlButtons();
@@ -582,37 +965,83 @@
 
     function renderChatLog() {
       const box = document.getElementById("chatLog");
-      if (!meetingLogs.length) {
-        box.innerHTML = `<div style="color:var(--text-muted);text-align:center;margin-top:40px;">Chưa có nội dung trong phiên họp này.</div>`;
-        return;
-      }
-      box.innerHTML = meetingLogs.map(m => {
+      const parts = meetingLogs.map((m, i) => {
         const isBoss = m.sender_type === "boss";
         const ag = agents.find(a => a.code === m.agent_code);
-        const title = isBoss ? "👑 Sếp (Bạn)" : (ag ? `${AGENT_META[ag.code]?.icon || "🤖"} ${ag.name}` : "Hệ thống");
-        const htmlBody = window.marked ? marked.parse(m.message_content || "") : (m.message_content || "").replace(/\n/g, "<br/>");
+        const title = isBoss ? "👑 Sếp (Bạn)" : (ag ? `${metaFor(ag.code, 0).icon} ${esc(ag.name)}` : "Hệ thống");
+        const raw = window.marked ? marked.parse(m.message_content || "") : esc(m.message_content || "").replace(/\n/g, "<br/>");
+        const htmlBody = window.DOMPurify ? DOMPurify.sanitize(raw) : raw;
+        const accent = isBoss ? "" : `style="--accent:${esc(ag?.avatar_color || '#3b82f6')}"`;
+        const time = m.created_at ? new Date(m.created_at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "";
         return `
-          <div class="msg ${isBoss ? "boss" : ""}">
+          <div class="msg ${isBoss ? "boss" : ""}" ${accent}>
             <div class="msg-head">
               <span>${title}</span>
-              <span style="font-weight:500;color:#94a3b8;font-size:11.5px;">${m.step_name || ""}</span>
+              <span class="msg-meta">
+                <span>${esc(m.step_name || "")}${time ? " · " + time : ""}</span>
+                <button class="btn-ghost copy-btn" onclick="copyMsg(${i})" title="Sao chép nội dung">📋 Sao chép</button>
+              </span>
             </div>
             <div class="msg-body">${htmlBody}</div>
-          </div>
-        `;
-      }).join("");
+          </div>`;
+      });
+
+      if (workingAgentCode) {
+        const ag = agents.find(a => a.code === workingAgentCode);
+        parts.push(`<div class="msg typing" style="--accent:${esc(ag?.avatar_color || '#3b82f6')}"><span class="dots"><i></i><i></i><i></i></span>${esc(ag?.name || workingAgentCode)} đang soạn nội dung tại bàn họp…</div>`);
+      }
+
+      if (!parts.length) {
+        box.innerHTML = activeCampaign
+          ? `<div class="empty-state"><div class="big">📭</div>Chưa có nội dung trong phiên họp này.</div>`
+          : `<div class="empty-state"><div class="big">🗂️</div>Nhập mục tiêu ở khung bên trái để triệu tập cuộc họp với Marketing Leader,<br/>hoặc bấm trực tiếp vào từng nhân sự trên mặt bằng để nạp bài mẫu đào tạo.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="chat-inner">${parts.join("")}</div>`;
       box.scrollTop = box.scrollHeight;
+    }
+
+    async function copyMsg(i) {
+      const m = meetingLogs[i];
+      if (!m) return;
+      try {
+        await navigator.clipboard.writeText(m.message_content || "");
+        toast("Đã sao chép nội dung vào clipboard", "success");
+      } catch (e) {
+        toast("Trình duyệt chặn sao chép — hãy bôi đen để copy thủ công", "error");
+      }
+    }
+
+    function renderStepTracker() {
+      const box = document.getElementById("stepTracker");
+      if (!activeCampaign) { box.innerHTML = ""; return; }
+      const cur = activeCampaign.current_step;
+      const curIdx = cur === "done" ? STEP_ORDER.length : STEP_ORDER.indexOf(cur);
+      box.innerHTML = STEP_ORDER.map((code, i) => {
+        const ag = agents.find(a => a.code === code);
+        const nm = shortNameOf(ag) || code;
+        let st = i < curIdx ? "done" : (i === curIdx ? "current" : "");
+        if (workingAgentCode === code) st = "working";
+        return `<span class="step-pill ${st}" title="${esc(ag?.name || code)}${ag?.role_title ? " — " + esc(ag.role_title) : ""}"><b>${st === "done" ? "✓" : i + 1}</b>${esc(nm)}</span>`;
+      }).join(`<span class="step-sep"></span>`);
     }
 
     function updateControlButtons() {
       const nextBtn = document.getElementById("nextStepBtn");
       const redoBtn = document.getElementById("redoStepBtn");
       const badge = document.getElementById("stepBadge");
+      document.getElementById("startMeetingBtn").disabled = !!workingAgentCode;
+      renderStepTracker();
 
       if (!activeCampaign || workingAgentCode) {
         nextBtn.disabled = true;
         redoBtn.disabled = true;
-        if (workingAgentCode) badge.textContent = "Đang họp tại bàn lớn: " + workingAgentCode.toUpperCase();
+        if (workingAgentCode) {
+          const ag = agents.find(a => a.code === workingAgentCode);
+          badge.textContent = "🎤 Đang họp: " + (shortNameOf(ag) || workingAgentCode.toUpperCase());
+        } else {
+          badge.textContent = "Sẵn sàng";
+        }
         return;
       }
 
@@ -631,18 +1060,19 @@
       }
     }
 
+    /* ================= LUỒNG HỌP 5 AGENT ================= */
     async function startNewCampaign() {
       const title = document.getElementById("newTitle").value.trim();
       const goal = document.getElementById("newGoal").value.trim();
       const docs = document.getElementById("newDocs").value.trim();
-      if (!title || !goal) return alert("Vui lòng nhập Tên chiến dịch và Mục tiêu giao cho Leader!");
+      if (!title || !goal) { switchBriefTab("goal"); return toast("Vui lòng nhập Tên chiến dịch và Mục tiêu giao cho Leader!", "error"); }
 
       const fullBrief = `**MỤC TIÊU / CHỦ ĐỀ:**\n${goal}` + (docs ? `\n\n**TÀI LIỆU KỸ THUẬT / GHI CHÚ THỰC TẾ:**\n${docs}` : "");
       const { data: camp, error } = await sb.from("campaigns").insert({
         title, brief_input: fullBrief, status: "meeting", current_step: "leader"
       }).select().single();
 
-      if (error) return alert("Lỗi tạo chiến dịch: " + error.message);
+      if (error) return toast("Lỗi tạo chiến dịch: " + error.message, "error");
 
       campaigns.unshift(camp);
       activeCampaign = camp;
@@ -658,6 +1088,7 @@
       document.getElementById("newTitle").value = "";
       document.getElementById("newGoal").value = "";
       document.getElementById("newDocs").value = "";
+      updateDocsMeta();
       switchBriefTab("goal");
 
       await executeAgentStep("leader");
@@ -668,9 +1099,13 @@
       if (!ag || !activeCampaign) return;
 
       workingAgentCode = agentCode;
-      renderAgentsOnMap({ [agentCode]: "Đang họp..." });
+      justDoneCode = null;
+      clearTimeout(justDoneTimer);
+      renderAgentsOnMap();
       updateControlButtons();
+      renderChatLog();
 
+      let ok = false;
       try {
         const relevantRules = learnedRules
           .filter(r => !r.agent_code || r.agent_code === agentCode)
@@ -732,14 +1167,18 @@
         await sb.from("campaigns").update({ current_step: nextStep, status: newStatus }).eq("id", activeCampaign.id);
         activeCampaign.current_step = nextStep;
         activeCampaign.status = newStatus;
-
-        renderChatLog();
+        ok = true;
       } catch (err) {
-        alert("Lỗi khi chạy " + ag.name + ": " + err.message);
+        toast("Lỗi khi chạy " + ag.name + ": " + err.message, "error");
       } finally {
         workingAgentCode = null;
-        renderAgentsOnMap({ [agentCode]: "Xong!" });
+        if (ok) {
+          justDoneCode = agentCode;
+          justDoneTimer = setTimeout(() => { justDoneCode = null; renderAgentsOnMap(); }, 4500);
+        }
+        renderAgentsOnMap();
         updateControlButtons();
+        renderChatLog();
       }
     }
 
@@ -749,8 +1188,9 @@
     }
 
     async function interveneAndRedo() {
-      const fb = document.getElementById("bossFeedback").value.trim();
-      if (!fb) return alert("Hãy gõ chỉ đạo chỉnh sửa của bạn vào ô nhập trước khi bấm Phanh!");
+      const fbEl = document.getElementById("bossFeedback");
+      const fb = fbEl.value.trim();
+      if (!fb) { fbEl.focus(); return toast("Hãy gõ chỉ đạo chỉnh sửa của bạn vào ô nhập trước khi bấm Phanh!", "error"); }
       const lastAgentMsg = [...meetingLogs].reverse().find(m => m.sender_type === "agent");
       if (!lastAgentMsg) return;
 
@@ -760,24 +1200,27 @@
 
       if (logRow) meetingLogs.push(logRow);
       renderChatLog();
-      document.getElementById("bossFeedback").value = "";
+      fbEl.value = "";
+      autoGrow(fbEl);
       await executeAgentStep(lastAgentMsg.agent_code, fb);
     }
 
     async function saveAsRule() {
-      const fb = document.getElementById("bossFeedback").value.trim();
-      if (!fb) return alert("Hãy gõ quy tắc muốn lưu vào ô chỉ đạo bên trên trước!");
+      const fbEl = document.getElementById("bossFeedback");
+      const fb = fbEl.value.trim();
+      if (!fb) { fbEl.focus(); return toast("Hãy gõ quy tắc muốn lưu vào ô chỉ đạo bên trên trước!", "error"); }
       const { data, error } = await sb.from("learned_rules").insert({ agent_code: null, rule_content: fb, is_active: true }).select().single();
-      if (error) return alert("Lỗi lưu quy tắc: " + error.message);
+      if (error) return toast("Lỗi lưu quy tắc: " + error.message, "error");
       learnedRules.unshift(data);
-      alert("Đã lưu vào Sổ tay quy tắc chung cho cả team!");
+      toast("Đã lưu vào Sổ tay quy tắc chung cho cả team!", "success");
     }
 
+    /* ================= MODAL ĐÀO TẠO ================= */
     function openAgentModal(code) {
       const ag = agents.find(a => a.code === code);
       if (!ag) return;
       document.getElementById("amCode").value = ag.code;
-      document.getElementById("amTitle").textContent = `🎓 Đào tạo: ${ag.name} (${ag.role_title})`;
+      document.getElementById("amTitle").textContent = `🎓 Đào tạo: ${ag.name} (${ag.role_title || ag.code})`;
       document.getElementById("amModel").value = ag.model_name || "gemini-2.5-flash";
       document.getElementById("amPrompt").value = ag.system_prompt || "";
       document.getElementById("amTemplate").value = ag.output_template || "";
@@ -794,23 +1237,23 @@
         few_shot_examples: document.getElementById("amFewShot").value
       };
       const { error } = await sb.from("agents").update(updates).eq("code", code);
-      if (error) return alert("Lỗi lưu: " + error.message);
+      if (error) return toast("Lỗi lưu: " + error.message, "error");
       const ag = agents.find(a => a.code === code);
       Object.assign(ag, updates);
       closeModal("agentModal");
-      alert("Đã cập nhật kiến thức đào tạo cho " + ag.name);
+      toast("Đã cập nhật kiến thức đào tạo cho " + ag.name, "success");
     }
 
+    /* ================= MODAL BRAND BRAIN ================= */
     function openBrandModal() {
-      if (brandBrain) {
-        document.getElementById("bbId").value = brandBrain.id;
-        document.getElementById("bbName").value = brandBrain.brand_name || "";
-        document.getElementById("bbProduct").value = brandBrain.product_info || "";
-        document.getElementById("bbAudience").value = brandBrain.target_audience || "";
-        document.getElementById("bbVoice").value = brandBrain.brand_voice || "";
-        document.getElementById("bbNegative").value = brandBrain.negative_constraints || "";
-        document.getElementById("bbCta").value = brandBrain.cta_contact || "";
-      }
+      const bb = brandBrain || {};
+      document.getElementById("bbId").value = bb.id || "";
+      document.getElementById("bbName").value = bb.brand_name || "";
+      document.getElementById("bbProduct").value = bb.product_info || "";
+      document.getElementById("bbAudience").value = bb.target_audience || "";
+      document.getElementById("bbVoice").value = bb.brand_voice || "";
+      document.getElementById("bbNegative").value = bb.negative_constraints || "";
+      document.getElementById("bbCta").value = bb.cta_contact || "";
       renderRulesList();
       document.getElementById("brandModal").classList.remove("hidden");
     }
@@ -820,15 +1263,16 @@
       box.innerHTML = learnedRules.length
         ? learnedRules.map(r => `
             <div class="rule-item">
-              <span>${r.rule_content}</span>
-              <button class="btn-outline" style="padding:3px 8px;color:#f87171;" onclick="deleteRule('${r.id}')">Xóa</button>
+              <span>${esc(r.rule_content)}</span>
+              <button class="btn-outline" style="padding:3px 9px;color:#f87171;" onclick="deleteRule('${esc(r.id)}')">Xóa</button>
             </div>`).join("")
-        : `<div style="font-size:12px;color:var(--text-muted);">Chưa có quy tắc nào được lưu.</div>`;
+        : `<div style="font-size:12.5px;color:var(--text-muted);">Chưa có quy tắc nào được lưu.</div>`;
     }
 
     async function deleteRule(id) {
-      await sb.from("learned_rules").delete().eq("id", id);
-      learnedRules = learnedRules.filter(r => r.id !== id);
+      const { error } = await sb.from("learned_rules").delete().eq("id", id);
+      if (error) return toast("Lỗi xóa quy tắc: " + error.message, "error");
+      learnedRules = learnedRules.filter(r => String(r.id) !== String(id));
       renderRulesList();
     }
 
@@ -842,17 +1286,25 @@
         negative_constraints: document.getElementById("bbNegative").value,
         cta_contact: document.getElementById("bbCta").value
       };
-      const { error } = await sb.from("brand_brain").update(updates).eq("id", id);
-      if (error) return alert("Lỗi lưu Brand Brain: " + error.message);
-      Object.assign(brandBrain, updates);
+      let error;
+      if (id) {
+        ({ error } = await sb.from("brand_brain").update(updates).eq("id", id));
+        if (!error) brandBrain = Object.assign(brandBrain || { id }, updates);
+      } else {
+        const res = await sb.from("brand_brain").insert(updates).select().single();
+        error = res.error;
+        if (!error) brandBrain = res.data;
+      }
+      if (error) return toast("Lỗi lưu Brand Brain: " + error.message, "error");
       closeModal("brandModal");
-      alert("Đã lưu Brand Brain!");
+      toast("Đã lưu Brand Brain!", "success");
     }
 
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
+    /* ================= XUẤT FILE ================= */
     function exportMarkdown() {
-      if (!activeCampaign || !meetingLogs.length) return alert("Chưa có nội dung để tải!");
+      if (!activeCampaign || !meetingLogs.length) return toast("Chưa có nội dung để tải!", "error");
       const content = `# ${activeCampaign.title}\n\n` + meetingLogs.map(m => {
         const who = m.sender_type === "boss" ? "SẾP" : (m.agent_code || "AGENT").toUpperCase();
         return `## ${who} (${m.step_name || ""})\n\n${m.message_content}`;
@@ -862,7 +1314,27 @@
       a.href = URL.createObjectURL(blob);
       a.download = `${activeCampaign.title.replace(/[^a-zA-Z0-9\u00C0-\u1EF9]+/g, "-")}.md`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }
+
+    /* ================= KHỞI TẠO ================= */
+    document.getElementById("planSvgHost").innerHTML = buildFloorplanSVG();
+    ensureBossNode();
+    updateRoomBanner();
+
+    if (lsGet("aimo_flat") === "1") toggleTilt();
+    if (lsGet("aimo_collapsed") === "1") toggleFloorplan();
+
+    document.getElementById("newDocs").addEventListener("input", updateDocsMeta);
+    const fbBox = document.getElementById("bossFeedback");
+    fbBox.addEventListener("input", () => autoGrow(fbBox));
+    document.getElementById("loginPassword").addEventListener("keydown", e => { if (e.key === "Enter") handleLogin(); });
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("mousedown", e => { if (e.target === bd) bd.classList.add("hidden"); });
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach(m => m.classList.add("hidden"));
+    });
 
     initAuth();
   </script>
